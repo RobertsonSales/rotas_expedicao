@@ -3503,6 +3503,76 @@ body.landing-lock {
 .docs-total { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding: 10px 12px; border-radius: 9px; background: var(--mint); color: var(--ink); font-size: 12px }
 .stop-docs { white-space: normal !important }
 @media (max-width: 620px) { .docs-form .docs-head { display: none } .docs-form .doc-row { grid-template-columns: 1fr 1fr 26px } .docs-form .doc-num { grid-column: 1 / -1 } }
+/* v13 · cadastro de unidades pelo menu lateral (inclusão, edição e inativação) */
+.modal.unit-crud { width: min(980px, 100%) }
+.crud-toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap }
+.crud-toolbar input { flex: 1 1 280px; min-width: 200px; padding: 10px 11px; border: 1px solid var(--line); border-radius: 9px; background: var(--card); color: var(--ink); font-size: 12px }
+.crud-toolbar select { padding: 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--card); color: var(--ink); font-size: 12px }
+.crud-toolbar .primary { width: auto; margin-top: 0 }
+.modal-body p.crud-hint { font-size: 10.5px; margin: 10px 0 8px }
+.crud-count { font-size: 10px; color: var(--muted); margin-bottom: 6px }
+.crud-list { border: 1px solid var(--line); border-radius: 12px; max-height: min(56vh, 520px); overflow: auto }
+.crud-row { display: grid; grid-template-columns: minmax(0, 1fr) 180px auto auto; gap: 12px; align-items: center; padding: 10px 13px; border-bottom: 1px solid var(--line); cursor: pointer }
+.crud-row:last-child { border-bottom: 0 }
+.crud-row:hover { background: var(--mint) }
+.crud-row b { display: block; font-size: 11px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.35 }
+.crud-row small { display: block; font-size: 9.5px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.4 }
+.crud-row .crud-meta { font-size: 10px; color: var(--ink); line-height: 1.35; min-width: 0 }
+.crud-tags { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end }
+.crud-tags .tag { padding: 3px 7px }
+.crud-row.is-off b, .crud-row.is-off .crud-meta { opacity: .6 }
+.crud-empty { padding: 26px; text-align: center; color: var(--muted); font-size: 11px; display: flex; flex-direction: column; align-items: center; gap: 10px }
+.crud-formbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 0 0 4px }
+.crud-chip { font: 600 10px 'DM Mono', monospace; padding: 4px 9px; border-radius: 99px; background: var(--mint); color: var(--ink) }
+.crud-chip.off { background: #fdebdc; color: #a5521c }
+.crud-sec { margin: 6px 0 10px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 9px; font-weight: 800; letter-spacing: 1.1px; text-transform: uppercase; color: var(--green) }
+.crud-sec.first { border-top: 0; padding-top: 4px }
+.crud-inline { display: flex; gap: 7px; align-items: stretch; margin-top: 5px }
+.base-form .crud-inline input { margin-top: 0; flex: 1; min-width: 0 }
+.crud-inline .outline, .crud-inline .primary { white-space: nowrap; flex: none; margin-top: 0; width: auto }
+.base-form textarea { display: block; width: 100%; margin-top: 5px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); font: inherit; font-size: 12px; resize: vertical }
+.crud-web-btn { color: var(--green) !important; border-color: #a9dccc !important }
+.crud-web { margin: 0 0 12px; padding: 13px 14px; border: 1px solid #a9dccc; border-radius: 12px; background: var(--mint) }
+.crud-web[hidden] { display: none }
+.crud-web-head { display: flex; justify-content: space-between; gap: 10px; align-items: start }
+.crud-web-head b { display: block; font-size: 12px; color: var(--ink) }
+.crud-web-head .link { white-space: nowrap; flex: none }
+.crud-web-head small { display: block; margin-top: 2px; font-size: 10px; color: var(--soft); line-height: 1.4 }
+.crud-web-opts { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; margin: 10px 0 2px; font-size: 10px; font-weight: 800; color: var(--soft) }
+.base-form .crud-web-opts label { display: inline-flex; align-items: center; gap: 4px; margin: 0; font-size: 10.5px; font-weight: 600; color: var(--ink) }
+.crud-web-res { display: grid; gap: 7px; margin-top: 10px; max-height: 320px; overflow: auto }
+.crud-res { display: flex; gap: 10px; justify-content: space-between; align-items: center; padding: 10px 11px; border: 1px solid var(--line); border-radius: 10px; background: var(--card) }
+.crud-res > div { min-width: 0 }
+.crud-res b { font-size: 11px; color: var(--ink) }
+.crud-res small { display: block; margin-top: 3px; font-size: 10px; color: var(--soft); line-height: 1.4 }
+.crud-res small.warn { color: #a5521c; font-weight: 700 }
+.crud-res .outline { flex: none; white-space: nowrap }
+.crud-src { display: inline-block; margin-left: 5px; padding: 1px 6px; border-radius: 5px; font-size: 8.5px; font-weight: 800; vertical-align: middle; white-space: nowrap }
+.src-google { background: #e8f0fe; color: #1a57c6 }
+.src-osm { background: #eaf8f2; color: #18725b }
+.src-cnpj { background: #fff4cf; color: #7a5b00 }
+.crud-web-msg { font-size: 10.5px; color: var(--soft); padding: 4px 2px; line-height: 1.45 }
+.crud-web-msg.ok { color: var(--green); font-weight: 700 }
+.crud-web-foot { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 9px; font-size: 10px }
+.crud-web-foot a { color: var(--green); font-weight: 800; text-decoration: none }
+.crud-flash { animation: crudFlash 1.8s ease }
+@keyframes crudFlash { 0% { box-shadow: 0 0 0 3px #0d8c7870; border-color: #0d8c78 } 100% { box-shadow: none } }
+.crud-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 4px; padding-top: 14px; border-top: 1px solid var(--line) }
+.crud-actions .grow { flex: 1 }
+.crud-actions .primary { width: auto; margin-top: 0 }
+.crud-danger { color: #b42318 !important; border-color: #f1c7c0 !important }
+.crud-revive { color: var(--green) !important; border-color: #a9dccc !important }
+.app-toast { position: fixed; right: 22px; bottom: 22px; z-index: 400; max-width: min(420px, calc(100vw - 44px)); padding: 13px 16px; border-radius: 12px; background: #193346; color: #eaf6f2; font-size: 12px; line-height: 1.45; box-shadow: 0 18px 40px rgba(8, 27, 38, .35); border-left: 4px solid #35d0a5; transition: opacity .3s, transform .3s }
+.app-toast.warn { border-left-color: #d99a00 }
+.app-toast.out { opacity: 0; transform: translateY(10px); pointer-events: none }
+.dark .crud-web { background: #1a3a45; border-color: #2e5564 }
+.dark .crud-res { background: #152a36 }
+.dark .crud-chip.off { background: #4a2a16; color: #f0b48a }
+.dark .src-google { background: #1d3557; color: #a9c7ff }
+.dark .src-osm { background: #1c514c; color: #9fe5cf }
+.dark .src-cnpj { background: #4a3d12; color: #f3d77a }
+.dark .crud-danger { color: #ff8a7a !important; border-color: #6b3a33 !important }
+@media (max-width: 720px) { .crud-row { grid-template-columns: minmax(0, 1fr) auto } .crud-row .crud-meta, .crud-row .crud-tags { display: none } .crud-inline { flex-wrap: wrap } .crud-res { flex-direction: column; align-items: stretch } }
 </style>
 </head>
 <body>
@@ -3559,7 +3629,7 @@ body.landing-lock {
     </div>
 </div>
 <div class="app">
-<aside class="side" id="sideNav"><button class="side-toggle" id="sideToggle" type="button" aria-controls="sideNav" aria-expanded="true" title="Recolher menu lateral (Ctrl + B)"><span aria-hidden="true">«</span></button><div class="brand"><div class="brand-mark">⌁</div><div class="brand-txt"><strong>GRUPO LABMEDIC</strong><span>Planejamento de Entregas</span></div></div><div class="workspace"><div class="eyebrow">Workspace ativo</div><div class="workspace-row"><i></i>Logística assistencial<b>⌄</b></div></div><div class="nav"><div class="nav-label">Operação</div><button class="active" data-tab="plan" title="Planejamento"><i class="nav-ico">➤</i><em class="nav-txt">Planejamento</em> <span id="navCount">5</span></button><button data-tab="history" title="Histórico"><i class="nav-ico">▦</i><em class="nav-txt">Histórico</em></button><button data-tab="metrics" title="Análise de Métricas"><i class="nav-ico">◈</i><em class="nav-txt">Análise de Métricas</em><span id="metricsCount">0</span></button><div class="nav-label second">Configuração</div><button id="preferencesBtn" title="Preferências"><i class="nav-ico">☷</i><em class="nav-txt">Preferências</em></button><button id="helpBtn" title="Central de Ajuda · abre o manual de uso em uma nova aba"><i class="nav-ico">?</i><em class="nav-txt">Central de Ajuda</em><small class="nav-ext" aria-hidden="true">↗</small></button></div><div class="operator"><div class="avatar">MC</div><div class="operator-txt"><b>Marina Costa</b><small>Operadora · Rede SP</small></div></div></aside>
+<aside class="side" id="sideNav"><button class="side-toggle" id="sideToggle" type="button" aria-controls="sideNav" aria-expanded="true" title="Recolher menu lateral (Ctrl + B)"><span aria-hidden="true">«</span></button><div class="brand"><div class="brand-mark">⌁</div><div class="brand-txt"><strong>GRUPO LABMEDIC</strong><span>Planejamento de Entregas</span></div></div><div class="workspace"><div class="eyebrow">Workspace ativo</div><div class="workspace-row"><i></i>Logística assistencial<b>⌄</b></div></div><div class="nav"><div class="nav-label">Operação</div><button class="active" data-tab="plan" title="Planejamento"><i class="nav-ico">➤</i><em class="nav-txt">Planejamento</em> <span id="navCount">5</span></button><button data-tab="history" title="Histórico"><i class="nav-ico">▦</i><em class="nav-txt">Histórico</em></button><button data-tab="metrics" title="Análise de Métricas"><i class="nav-ico">◈</i><em class="nav-txt">Análise de Métricas</em><span id="metricsCount">0</span></button><button id="unitsCrudBtn" type="button" title="Cadastro de unidades · incluir, editar ou inativar unidades/clientes"><i class="nav-ico">▤</i><em class="nav-txt">Cadastro de unidades</em><span id="unitsCrudCount">0</span></button><div class="nav-label second">Configuração</div><button id="preferencesBtn" title="Preferências"><i class="nav-ico">☷</i><em class="nav-txt">Preferências</em></button><button id="helpBtn" title="Central de Ajuda · abre o manual de uso em uma nova aba"><i class="nav-ico">?</i><em class="nav-txt">Central de Ajuda</em><small class="nav-ext" aria-hidden="true">↗</small></button></div><div class="operator"><div class="avatar">MC</div><div class="operator-txt"><b>Marina Costa</b><small>Operadora · Rede SP</small></div></div></aside>
 <main class="main"><header class="top"><div><div class="eyebrow">Centro de controle / <span id="crumb">Planejamento de rotas de entrega</span></div><h1 id="pageTitle">Planejamento de rotas</h1></div><div style="display:flex;align-items:center;gap:10px"><button class="theme-btn" id="themeBtn" title="Alternar tema">☾</button><div class="status sheets-pill pending" id="sheetsPill" title="Conectando ao Google Sheets…"><i></i><span id="sheetsPillTxt">Google Sheets · conectando…</span></div><div class="status"><i></i>API oficial Google</div></div></header>
 <section id="planPage"><section class="hero"><div><div class="eyebrow" style="color:#71d8bc">✦ Uso da API oficial do Google Maps</div><h2>Previsibilidade de rotas em poucos cliques<br><em>Monitore o trajeto dos condutores</em></h3><p>Você pode salvar as rotas diariamente, ganhando assim uma importante ferramenta de rastreabilidade histórica. </p></div><div class="hero-art"><div class="orbit o1"></div><div class="orbit o2"></div><div class="route-line"></div><div class="node n1">⌖</div><div class="node n2">⌖</div><div class="node n3">⌖</div></div></section>
 <section class="summary"><div class="card"><div class="ico">▣</div><div><span>Unidades no planejamento</span><b id="sumStops">5<small> / 8</small></b></div></div><div class="card"><div class="ico">◷</div><div><span>Tempo de trânsito estimado</span><b id="sumTravel">—</b></div><span class="trend" id="sumTravelSub">aguardando rota</span></div><div class="card"><div class="ico">◔</div><div><span>Urgências críticas</span><b id="sumCritical">4</b></div><span class="trend" id="sumCriticalSub">2 super · 2 alta</span></div><div class="card"><div class="ico">♙</div><div><span>Condutor responsável</span><b style="font-size:14px" id="sumDriver">Reginaldo Braga</b></div><span class="trend">dia 28</span></div></section>
@@ -3804,7 +3874,7 @@ function unitFromSheet(u, previous) {
         urgency: urgency[urg] ? urg : 'Média',
         service: FIXED_DELIVERY_MINUTES,
         tasks: 1,
-        cnpj: '',
+        cnpj: norm(u.cnpj),
         situacao: norm(u.situacao),
         source: 'sheets',
         coordSaved: false
@@ -3878,7 +3948,9 @@ function fillDrivers(list, preferred) {
 
 function applyCadastro(data) {
     const prevById = new Map(stops.map(function(s) { return [String(s.id), s]; }));
-    const units = (data.unidades || []).filter(function(u) { return key(u.ativo) !== 'nao' && norm(u.id) && norm(u.cliente); });
+    sheetUnitsAll = (data.unidades || []).filter(function(u) { return norm(u.id) && norm(u.cliente); });
+    updateUnitsCrudCount();
+    const units = sheetUnitsAll.filter(function(u) { return key(u.ativo) !== 'nao'; });
     stops = units.map(function(u) { return unitFromSheet(u, prevById.get(norm(u.id))); });
     sheetBasesAll = (data.bases || []).map(baseFromSheet).filter(function(b) { return b.id && b.name; });
     const prevBaseObjs = new Map(bases.map(function(b) { return [b.id, b]; }));
@@ -4724,157 +4796,736 @@ async function saveCurrentRoute(mode) {
 }
 
 /* ================================================================
-   NOVA UNIDADE · cadastro pela aplicação (aba Unidades)
-   Usa a ação salvarUnidade do Apps Script sem id (v1.3).
+   CADASTRO DE UNIDADES · menu lateral (inclusão, edição, inativação)
+   - Nada é excluído: inativar grava Ativo = Não na aba Unidades; a
+     unidade sai da lista do planejamento, mas continua na planilha e
+     no histórico das rotas, e pode ser reativada aqui.
+   - Pesquisa na web: Google Maps (Places, com a chave já usada pelo
+     mapa), OpenStreetMap, Receita Federal via BrasilAPI (CNPJ) e
+     ViaCEP (CEP). O operador escolhe quais dados transcrever.
+   - Grava pela ação salvarUnidade do Apps Script (v1.7 ou superior).
    ================================================================ */
-function openNewUnitForm(prefillName) {
+let sheetUnitsAll = [];            /* todas as unidades da planilha, inclusive inativas */
+const UNIT_TIPOS = ['Cliente', 'Interno (Labmedic)'];
+const crudView = { search: '', status: 'ativas' };
+let crudWebResults = [];
+
+function crudIsActive(u) { return key(u && u.ativo) !== 'nao'; }
+
+function crudBaseName(id) {
+    const b = sheetBasesAll.find(function(x) { return x.id === id; }) || bases.find(function(x) { return x.id === id; });
+    return b ? b.name : '';
+}
+
+function updateUnitsCrudCount() {
+    const el = $('unitsCrudCount');
+    if (el) el.textContent = sheetUnitsAll.filter(crudIsActive).length;
+}
+
+function crudFold(v) {
+    return norm(v).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+}
+
+function showToast(message, kind) {
+    let el = $('appToast');
+    if (!el) {
+        el = document.createElement('div');
+        el.id = 'appToast';
+        el.setAttribute('role', 'status');
+        document.body.appendChild(el);
+    }
+    el.className = 'app-toast' + (kind === 'warn' ? ' warn' : '');
+    el.textContent = message;
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(function() { el.classList.add('out'); }, 6500);
+}
+
+/* Ponto de entrada: menu lateral, "＋ Nova unidade" da seção 03 e busca sem resultado. */
+function openUnitsCrud(opts) {
+    opts = opts || {};
     if (!sheetsState.online) {
         alert('O cadastro de unidades fica no Google Sheets, que está indisponível agora. Verifique a conexão (Preferências → Google Sheets) e tente novamente.');
         return;
     }
+    if (opts.mode === 'new') return openUnitCrudForm(null, opts);
+    if (opts.unitId) {
+        const u = sheetUnitsAll.find(function(x) { return norm(x.id) === opts.unitId; });
+        if (u) return openUnitCrudForm(u, opts);
+    }
+    openUnitCrudList();
+}
+
+function openNewUnitForm(prefillName) {
+    openUnitsCrud({ mode: 'new', prefillName: prefillName || '', addToRoute: true });
+}
+
+/* ---------------- lista ---------------- */
+function openUnitCrudList() {
+    const body = '<div class="crud-toolbar">' +
+        '<input id="crudSearch" type="search" autocomplete="off" placeholder="🔎  Buscar por nome, código, cidade, bairro, base ou CNPJ" value="' + escHtml(crudView.search) + '">' +
+        '<select id="crudStatus" aria-label="Situação cadastral"><option value="ativas">Ativas</option><option value="inativas">Inativas</option><option value="todas">Todas</option></select>' +
+        '<button type="button" class="primary" id="crudNew">＋ Nova unidade</button></div>' +
+        '<p class="crud-hint">Inclua, edite ou inative unidades/clientes da aba <b>Unidades</b> do Google Sheets. Não há exclusão: a unidade inativada deixa de aparecer no planejamento, mas continua na planilha e no histórico das rotas, e pode ser reativada.</p>' +
+        '<div class="crud-count" id="crudCount"></div><div class="crud-list" id="crudList"></div>';
+    openModal('Cadastro de unidades', body, 'modal-lg unit-crud');
+    $('crudStatus').value = crudView.status;
+    const draw = function() {
+        const tokens = crudFold(crudView.search).split(/\s+/).filter(Boolean);
+        const all = sheetUnitsAll.slice();
+        const list = all.filter(function(u) {
+            const on = crudIsActive(u);
+            if (crudView.status === 'ativas' && !on) return false;
+            if (crudView.status === 'inativas' && on) return false;
+            if (!tokens.length) return true;
+            const hay = crudFold([u.id, u.cliente, u.endereco, u.bairro, u.cidade, u.uf, u.cnpj, u.tipo, crudBaseName(norm(u.baseId))].join(' '));
+            return tokens.every(function(t) { return hay.includes(t); });
+        }).sort(function(a, b) { return norm(a.cliente).localeCompare(norm(b.cliente), 'pt-BR'); });
+        const LIMIT = 200;
+        const nOn = all.filter(crudIsActive).length;
+        $('crudCount').textContent = list.length + ' unidade(s) na busca · ' + nOn + ' ativa(s) e ' + (all.length - nOn) + ' inativa(s) no cadastro' + (list.length > LIMIT ? ' · mostrando as ' + LIMIT + ' primeiras: refine a busca' : '');
+        $('crudList').innerHTML = list.slice(0, LIMIT).map(function(u) {
+            const on = crudIsActive(u);
+            const tags = (on ? '' : '<span class="tag tag-warn">Inativa</span>') +
+                (key(u.situacao) === 'revisar' ? '<span class="tag tag-local">Endereço a revisar</span>' : '') +
+                (norm(u.tipo) && norm(u.tipo) !== 'Cliente' ? '<span class="tag">' + escHtml(u.tipo) + '</span>' : '');
+            return '<div class="crud-row' + (on ? '' : ' is-off') + '" data-crud-edit="' + escHtml(norm(u.id)) + '" title="Abrir o cadastro">' +
+                '<div style="min-width:0"><b>' + escHtml(u.cliente) + '</b><small>' + escHtml(norm(u.id)) + ' · ' + escHtml(norm(u.endereco) || 'endereço não informado') + '</small></div>' +
+                '<div class="crud-meta">' + escHtml(norm(u.cidade) || '—') + (norm(u.uf) ? ' · ' + escHtml(u.uf) : '') + '<small>' + escHtml(crudBaseName(norm(u.baseId)) || 'sem base') + '</small></div>' +
+                '<div class="crud-tags">' + tags + '</div>' +
+                '<button type="button" class="outline" data-crud-edit="' + escHtml(norm(u.id)) + '">✎ Editar</button></div>';
+        }).join('') || '<div class="crud-empty">Nenhuma unidade encontrada.' + (crudView.search ? '<button type="button" class="outline" id="crudNewFromSearch">＋ Cadastrar “' + escHtml(crudView.search) + '”</button>' : '') + '</div>';
+        if ($('crudNewFromSearch')) $('crudNewFromSearch').onclick = function() { openUnitCrudForm(null, { prefillName: crudView.search }); };
+    };
+    draw();
+    $('crudSearch').oninput = function() { crudView.search = norm(this.value); draw(); };
+    $('crudStatus').onchange = function() { crudView.status = this.value; draw(); };
+    $('crudNew').onclick = function() { openUnitCrudForm(null, { prefillName: '' }); };
+    $('crudList').onclick = function(e) {
+        const row = e.target.closest('[data-crud-edit]');
+        if (!row) return;
+        const u = sheetUnitsAll.find(function(x) { return norm(x.id) === row.dataset.crudEdit; });
+        if (u) openUnitCrudForm(u, {});
+    };
+    setTimeout(function() { if ($('crudSearch')) $('crudSearch').focus(); }, 30);
+}
+
+/* ---------------- formulário ---------------- */
+function openUnitCrudForm(u, opts) {
+    opts = opts || {};
+    const isNew = !u;
+    const v = u || {};
+    const id = norm(v.id);
+    const wasActive = isNew ? true : crudIsActive(v);
     const cur = currentBase();
-    const baseOptions = bases.filter(function(b) { return b.source === 'sheets'; }).map(function(b) {
-        return '<option value="' + escHtml(b.id) + '"' + (cur && cur.id === b.id ? ' selected' : '') + '>' + escHtml(b.name) + '</option>';
-    }).join('');
-    const ufDefault = (cur && cur.state) || 'RJ';
-    const body = '<form class="base-form" id="unitNewForm" autocomplete="off">' +
-        '<p class="fiscal-modal-intro bf-wide">A unidade é gravada na aba <b>Unidades</b> do Google Sheets, com o próximo código (UN-…), e fica disponível para todos os usuários.</p>' +
-        '<label class="bf-wide">Nome da unidade (cliente) *<input id="nuNome" required maxlength="120" value="' + escHtml(prefillName || '') + '" placeholder="Ex.: HOSPITAL MUNICIPAL SÃO JOSÉ"></label>' +
-        '<div class="bf-wide nu-dup" id="nuDup" hidden></div>' +
-        '<label>Base de atendimento *<select id="nuBase" required>' + baseOptions + '</select></label>' +
-        '<label>Urgência padrão<select id="nuUrg"><option>Super</option><option>Alta</option><option selected>Média</option><option>Baixa</option></select></label>' +
-        '<label class="bf-wide">Logradouro *<input id="afLog" required maxlength="120" placeholder="Ex.: Rua Gonçalves Ledo"></label>' +
-        '<label>Número<input id="afNum" maxlength="12" placeholder="Ex.: 120 ou S/N"></label>' +
-        '<label>Bairro<input id="afBai" maxlength="60"></label>' +
-        '<label>Cidade *<input id="afCid" required maxlength="60"></label>' +
-        '<label>UF *<select id="afUF" required>' + UF_LIST.map(function(uf) { return '<option' + (uf === ufDefault ? ' selected' : '') + '>' + uf + '</option>'; }).join('') + '</select></label>' +
-        '<label>CEP<input id="afCep" maxlength="9" inputmode="numeric" placeholder="00000-000"></label>' +
-        '<label>Ponto de referência<input id="afRef" maxlength="80" placeholder="Ex.: entrada pela lateral"></label>' +
-        '<div class="addr-preview bf-wide"><small>Endereço que será gravado</small><b id="afPreview">—</b></div>' +
-        '<div class="bf-wide bf-locate"><button type="button" class="outline" id="afLocate">⌖ Conferir no mapa</button><small id="afLocateInfo">Opcional: confirma o endereço no Google Maps e já grava a localização.</small></div>' +
-        '<label>Latitude<input id="afLat" type="number" step="any" min="-34" max="6" placeholder="opcional"></label>' +
-        '<label>Longitude<input id="afLng" type="number" step="any" min="-74" max="-32" placeholder="opcional"></label>' +
-        '<label class="switchline bf-check bf-wide"><input id="nuAdd" type="checkbox" checked><span class="switch"></span>Incluir esta unidade na rota em seguida</label>' +
-        '<div class="fiscal-modal-actions bf-wide"><button type="button" class="outline" id="afCancel">Cancelar</button><button type="submit" class="primary" id="afSave" style="width:auto;margin-top:0">Cadastrar unidade</button></div>' +
+    const baseList = sheetBasesAll.length ? sheetBasesAll : bases.filter(function(b) { return b.source === 'sheets'; });
+    const baseSel = isNew ? (cur && cur.source === 'sheets' ? cur.id : '') : norm(v.baseId);
+    const baseOptions = '<option value="">— selecione —</option>' + baseList.map(function(b) {
+        return '<option value="' + escHtml(b.id) + '"' + (b.id === baseSel ? ' selected' : '') + '>' + escHtml(b.name) + (b.active === false ? ' (inativa)' : '') + '</option>';
+    }).join('') + (baseSel && !baseList.some(function(b) { return b.id === baseSel; }) ? '<option value="' + escHtml(baseSel) + '" selected>' + escHtml(baseSel) + ' (não encontrada)</option>' : '');
+    const urgSel = urgency[norm(v.urgencia)] ? norm(v.urgencia) : 'Média';
+    const urgOptions = ['Super', 'Alta', 'Média', 'Baixa'].map(function(x) { return '<option' + (x === urgSel ? ' selected' : '') + '>' + x + '</option>'; }).join('');
+    const tipoSel = norm(v.tipo) || 'Cliente';
+    const tipos = UNIT_TIPOS.indexOf(tipoSel) >= 0 ? UNIT_TIPOS : UNIT_TIPOS.concat([tipoSel]);
+    const tipoOptions = tipos.map(function(x) { return '<option' + (x === tipoSel ? ' selected' : '') + '>' + escHtml(x) + '</option>'; }).join('');
+    const ufSel = isNew ? ((cur && cur.state) || 'RJ') : (normalizeUF(v.uf) || 'RJ');
+    const ufOptions = UF_LIST.map(function(x) { return '<option' + (x === ufSel ? ' selected' : '') + '>' + x + '</option>'; }).join('');
+    const la = parseCoord(v.lat), ln = parseCoord(v.lng);
+    const hasCoord = validBrazilCoord(la, ln);
+    const inp = function(idAttr, value, extra) { return '<input id="' + idAttr + '" value="' + escHtml(value == null ? '' : String(value)) + '"' + (extra || '') + '>'; };
+
+    const body = '<form class="base-form crud-form" id="ucForm" autocomplete="off">' +
+        '<div class="bf-wide crud-formbar"><button type="button" class="link" id="ucBack">← Voltar à lista</button>' +
+        '<span class="crud-chip' + (wasActive ? '' : ' off') + '" id="ucChip">' + (isNew ? 'Nova unidade · código gerado ao salvar' : escHtml(id) + (wasActive ? ' · ativa' : ' · inativa')) + '</span></div>' +
+
+        '<div class="bf-wide crud-sec first">Identificação</div>' +
+        '<label class="bf-wide">Nome da unidade (cliente) *<div class="crud-inline">' + inp('ucNome', v.cliente || opts.prefillName || '', ' required maxlength="120" placeholder="Ex.: HOSPITAL MUNICIPAL SÃO JOSÉ"') +
+        '<button type="button" class="outline crud-web-btn" id="ucWebBtn" title="Pesquisar na web os dados desta unidade/cliente">🌐 Pesquisar na web</button></div></label>' +
+        '<div class="bf-wide nu-dup" id="ucDup" hidden></div>' +
+        '<div class="bf-wide crud-web" id="ucWeb" hidden>' +
+            '<div class="crud-web-head"><div><b>🌐 Pesquisar dados na web</b><small>Busca no Google Maps, no OpenStreetMap e, quando a pesquisa é um CNPJ, na Receita Federal (BrasilAPI). Escolha o que transcrever e clique em “Transcrever” no resultado desejado; depois confira e salve.</small></div><button type="button" class="link" id="ucWebClose">Fechar ×</button></div>' +
+            '<div class="crud-inline"><input id="ucWebQ" type="search" placeholder="Nome da unidade, endereço ou CNPJ"><button type="button" class="primary" id="ucWebGo">Pesquisar</button></div>' +
+            '<div class="crud-web-opts">Transcrever:' +
+                '<label><input type="checkbox" data-tr="nome" checked> Nome</label>' +
+                '<label><input type="checkbox" data-tr="endereco" checked> Endereço</label>' +
+                '<label><input type="checkbox" data-tr="coord" checked> Coordenadas</label>' +
+                '<label><input type="checkbox" data-tr="contato" checked> Telefone e site</label>' +
+                '<label><input type="checkbox" data-tr="cnpj" checked> CNPJ</label></div>' +
+            '<div class="crud-web-res" id="ucWebRes"></div>' +
+            '<div class="crud-web-foot"><span class="crud-web-msg" id="ucWebMsg">Campos vazios no resultado não apagam o que já está preenchido no formulário.</span><a id="ucWebGoogle" href="#" target="_blank" rel="noopener">Abrir a pesquisa no Google ↗</a></div>' +
+        '</div>' +
+        '<label>Tipo<select id="ucTipo">' + tipoOptions + '</select></label>' +
+        '<label>CNPJ' + inp('ucCnpj', v.cnpj, ' maxlength="18" inputmode="numeric" placeholder="00.000.000/0000-00"') + '</label>' +
+        '<label>Telefone' + inp('ucTel', v.telefone, ' maxlength="40" placeholder="(21) 0000-0000"') + '</label>' +
+        '<label>Site' + inp('ucSite', v.site, ' maxlength="200" placeholder="https://"') + '</label>' +
+
+        '<div class="bf-wide crud-sec">Operação</div>' +
+        '<label>Base de atendimento *<select id="ucBase" required>' + baseOptions + '</select></label>' +
+        '<label>Urgência padrão<select id="ucUrg">' + urgOptions + '</select></label>' +
+        '<label class="switchline bf-check bf-wide"><input id="ucAtivo" type="checkbox"' + (wasActive ? ' checked' : '') + '><span class="switch"></span><span id="ucAtivoTxt"></span></label>' +
+
+        '<div class="bf-wide crud-sec">Endereço</div>' +
+        '<label class="bf-wide">Logradouro *' + inp('ucLog', v.logradouro, ' required maxlength="120" placeholder="Ex.: Rua Gonçalves Ledo"') + '</label>' +
+        '<label>Número' + inp('ucNum', v.numero, ' maxlength="12" placeholder="Ex.: 120 ou S/N"') + '</label>' +
+        '<label>Bairro' + inp('ucBai', v.bairro, ' maxlength="60"') + '</label>' +
+        '<label>Cidade *' + inp('ucCid', v.cidade, ' required maxlength="60"') + '</label>' +
+        '<label>UF *<select id="ucUF" required>' + ufOptions + '</select></label>' +
+        '<label>CEP<div class="crud-inline">' + inp('ucCep', v.cep, ' maxlength="9" inputmode="numeric" placeholder="00000-000"') + '<button type="button" class="outline" id="ucCepGo" title="Preencher logradouro, bairro, cidade e UF pelo CEP (ViaCEP)">⌕ Buscar CEP</button></div></label>' +
+        '<label>Ponto de referência' + inp('ucRef', v.referencia, ' maxlength="80" placeholder="Ex.: entrada pela lateral"') + '</label>' +
+        '<div class="addr-preview bf-wide"><small>Endereço que será gravado</small><b id="ucPreview">—</b></div>' +
+        '<div class="bf-wide bf-locate"><button type="button" class="outline" id="ucLocate">⌖ Conferir no mapa</button><small id="ucLocateInfo">' + (hasCoord ? 'Coordenada atual' + (norm(v.fonteCoord) ? ' (' + escHtml(v.fonteCoord) + ')' : '') + '.' : 'Opcional: confirma o endereço no Google Maps e já grava a localização.') + '</small></div>' +
+        '<label>Latitude<input id="ucLat" type="number" step="any" min="-34" max="6" placeholder="opcional" value="' + (hasCoord ? la.toFixed(6) : '') + '"></label>' +
+        '<label>Longitude<input id="ucLng" type="number" step="any" min="-74" max="-32" placeholder="opcional" value="' + (hasCoord ? ln.toFixed(6) : '') + '"></label>' +
+        '<label class="bf-wide">Observações<textarea id="ucObs" rows="2" maxlength="500">' + escHtml(norm(v.observacoes)) + '</textarea></label>' +
+        '<label class="switchline bf-check bf-wide" id="ucAddWrap"><input id="ucAdd" type="checkbox"' + (opts.addToRoute ? ' checked' : '') + '><span class="switch"></span>Incluir esta unidade na rota em seguida</label>' +
+
+        '<div class="bf-wide crud-actions">' +
+            (isNew ? '' : '<button type="button" class="outline ' + (wasActive ? 'crud-danger' : 'crud-revive') + '" id="ucToggleActive">' + (wasActive ? '⊘ Inativar unidade' : '↺ Reativar unidade') + '</button>') +
+            '<span class="grow"></span><button type="button" class="outline" id="ucCancel">Cancelar</button>' +
+            '<button type="submit" class="primary" id="ucSave">' + (isNew ? 'Cadastrar unidade' : 'Salvar alterações') + '</button></div>' +
         '</form>';
-    openModal('Nova unidade de saúde', body, '');
-    let fonte = '';
+    openModal(isNew ? 'Cadastro de unidades · nova unidade' : 'Cadastro de unidades · ' + escHtml(v.cliente), body, 'modal-lg unit-crud');
+
+    let fonte = hasCoord ? (norm(v.fonteCoord) || 'Planilha') : '';
+    const AUTO_FONTES = ['Google', 'OpenStreetMap'];
     const read = function() {
-        return { logradouro: $('afLog').value, numero: $('afNum').value, bairro: $('afBai').value, cidade: $('afCid').value, uf: $('afUF').value, cep: formatCep($('afCep').value) };
+        return { logradouro: $('ucLog').value, numero: $('ucNum').value, bairro: $('ucBai').value, cidade: $('ucCid').value, uf: $('ucUF').value, cep: formatCep($('ucCep').value) };
     };
     const preview = function() {
         const r = read();
-        $('afPreview').textContent = norm(r.logradouro) || norm(r.cidade) ? composeAddress(r) : '—';
+        $('ucPreview').textContent = norm(r.logradouro) || norm(r.cidade) ? composeAddress(r) : '—';
     };
-    /* nome parecido com uma unidade que já existe: avisa antes de duplicar */
+    const syncActive = function() {
+        const on = $('ucAtivo').checked;
+        $('ucAtivoTxt').textContent = on ? 'Ativa · aparece em “Unidades disponíveis” no planejamento' : 'Inativa · não aparece no planejamento (continua na planilha e no histórico)';
+        $('ucAddWrap').style.display = on ? '' : 'none';
+    };
+    const flash = function(ids) {
+        ids.forEach(function(x) {
+            const el = $(x);
+            if (!el) return;
+            el.classList.remove('crud-flash');
+            void el.offsetWidth;
+            el.classList.add('crud-flash');
+        });
+    };
+    /* nome igual/parecido com outra unidade (ativa ou inativa): avisa antes de duplicar */
     const checkDup = function() {
-        const k = key($('nuNome').value);
-        const box = $('nuDup');
+        const k = key($('ucNome').value);
+        const box = $('ucDup');
         if (k.length < 4) { box.hidden = true; return; }
-        const same = stops.filter(function(s) { return s.source === 'sheets' && (key(s.name) === k || key(s.name).includes(k) || k.includes(key(s.name))); }).slice(0, 3);
+        const same = sheetUnitsAll.filter(function(x) {
+            if (norm(x.id) === id) return false;
+            const kx = key(x.cliente);
+            return kx === k || kx.includes(k) || k.includes(kx);
+        }).slice(0, 3);
         box.hidden = !same.length;
-        box.innerHTML = same.length ? '△ Já existe' + (same.length > 1 ? 'm unidades parecidas' : ' uma unidade parecida') + ': ' + same.map(function(s) {
-            return '<button type="button" class="link" data-use-unit="' + escHtml(s.id) + '">' + escHtml(s.name) + ' (' + escHtml(s.id) + ')</button>';
-        }).join(' · ') + '. Clique no nome para usá-la em vez de cadastrar outra.' : '';
+        box.innerHTML = same.length ? '△ Já existe' + (same.length > 1 ? 'm unidades parecidas' : ' uma unidade parecida') + ': ' + same.map(function(x) {
+            return '<button type="button" class="link" data-open-unit="' + escHtml(norm(x.id)) + '">' + escHtml(x.cliente) + ' (' + escHtml(norm(x.id)) + (crudIsActive(x) ? '' : ', inativa') + ')</button>';
+        }).join(' · ') + '. Clique no nome para abrir o cadastro dela em vez de duplicar.' : '';
     };
+
+    preview();
+    syncActive();
     checkDup();
-    $('nuNome').addEventListener('input', checkDup);
-    $('nuDup').onclick = function(e) {
-        const b = e.target.closest('[data-use-unit]');
+    $('ucNome').addEventListener('input', checkDup);
+    $('ucDup').onclick = function(e) {
+        const b = e.target.closest('[data-open-unit]');
         if (!b) return;
-        const s = stops.find(function(x) { return x.id === b.dataset.useUnit; });
-        closeModal();
-        if (!s) return;
-        $('search').value = s.name;
-        setUnitsOpen(true);
-        renderUnits();
-        if (!selected.has(s.id)) toggle(s.id);
+        const x = sheetUnitsAll.find(function(y) { return norm(y.id) === b.dataset.openUnit; });
+        if (x) openUnitCrudForm(x, {});
     };
-    ['afLog', 'afNum', 'afBai', 'afCid', 'afUF', 'afCep'].forEach(function(id) {
-        $(id).addEventListener('input', function() {
+    $('ucAtivo').onchange = syncActive;
+    $('ucBack').onclick = openUnitCrudList;
+    $('ucCancel').onclick = closeModal;
+    $('ucCnpj').addEventListener('blur', function() {
+        const d = this.value.replace(/\D/g, '');
+        if (d.length === 14) this.value = formatCnpj(d);
+    });
+    ['ucLog', 'ucNum', 'ucBai', 'ucCid', 'ucUF', 'ucCep'].forEach(function(x) {
+        $(x).addEventListener('input', function() {
             preview();
-            if (fonte === 'Google') {
+            if (AUTO_FONTES.indexOf(fonte) >= 0 || fonte === 'Planilha') {   /* endereço mudou: a coordenada anterior deixa de valer */
                 fonte = '';
-                $('afLat').value = '';
-                $('afLng').value = '';
-                $('afLocateInfo').textContent = 'Endereço alterado: confira no mapa de novo, se quiser gravar a localização.';
+                $('ucLat').value = '';
+                $('ucLng').value = '';
+                $('ucLocateInfo').textContent = 'Endereço alterado: confira no mapa de novo, se quiser gravar a localização.';
             }
         });
     });
-    ['afLat', 'afLng'].forEach(function(id) {
-        $(id).addEventListener('input', function() {
+    ['ucLat', 'ucLng'].forEach(function(x) {
+        $(x).addEventListener('input', function() {
             fonte = 'Manual';
-            $('afLocateInfo').textContent = 'Coordenada digitada: será gravada como Manual (a aplicação não a substitui).';
+            $('ucLocateInfo').textContent = 'Coordenada digitada: será gravada como Manual (a aplicação não a substitui).';
         });
     });
-    $('afCancel').onclick = closeModal;
-    $('afLocate').onclick = async function() {
-        const info = $('afLocateInfo');
-        if (!norm($('afLog').value) || !norm($('afCid').value)) return alert('Informe ao menos logradouro e cidade antes de conferir no mapa.');
-        if (!(gmapsReady && geocoderG)) {
-            info.textContent = 'Google Maps indisponível agora: a localização será feita na primeira rota.';
-            return;
-        }
+
+    /* CEP → ViaCEP */
+    const fillFromCep = async function(overwrite) {
+        const d = $('ucCep').value.replace(/\D/g, '');
+        if (d.length !== 8) { if (overwrite) alert('Informe um CEP com 8 dígitos.'); return; }
+        $('ucCep').value = formatCep(d);
+        const info = $('ucLocateInfo');
+        info.textContent = 'Consultando o CEP…';
+        const r = await lookupCep(d);
+        if (!r) { info.textContent = 'CEP não encontrado no ViaCEP. Confira o número ou preencha o endereço manualmente.'; return; }
+        const set = function(idx, val) { if (val && (overwrite || !norm($(idx).value))) { $(idx).value = val; flash([idx]); } };
+        set('ucLog', r.logradouro);
+        set('ucBai', r.bairro);
+        set('ucCid', r.cidade);
+        if (r.uf && UF_LIST.indexOf(r.uf) >= 0 && (overwrite || !norm($('ucLog').value))) $('ucUF').value = r.uf;
+        $('ucLog').dispatchEvent(new Event('input'));
+        info.textContent = '✓ CEP ' + formatCep(d) + ': ' + [r.logradouro, r.bairro, r.cidade + (r.uf ? ' - ' + r.uf : '')].filter(Boolean).join(', ') + '. Informe o número.';
+        if (!norm($('ucNum').value)) $('ucNum').focus();
+    };
+    $('ucCepGo').onclick = function() { fillFromCep(true); };
+    $('ucCep').addEventListener('blur', function() { if (!norm($('ucLog').value)) fillFromCep(false); });
+
+    $('ucLocate').onclick = async function() {
+        const info = $('ucLocateInfo');
+        if (!norm($('ucLog').value) || !norm($('ucCid').value)) return alert('Informe ao menos logradouro e cidade antes de conferir no mapa.');
         info.textContent = 'Localizando…';
         const query = composeAddress(read());
-        const probe = { name: $('nuNome').value, address: query, searchText: query, city: $('afCid').value, state: $('afUF').value };
-        try { await geocodePointGoogle(probe, { force: true }); } catch (e) {}
-        if (hasValidCoordinates(probe) && probe.geoSource === 'google') {
-            $('afLat').value = Number(probe.lat).toFixed(6);
-            $('afLng').value = Number(probe.lng).toFixed(6);
-            fonte = 'Google';
+        const probe = { name: $('ucNome').value, address: query, searchText: query, city: $('ucCid').value, state: $('ucUF').value };
+        try {
+            if (gmapsReady && geocoderG) await geocodePointGoogle(probe, { force: true });
+            else await geocodePointPublic(probe);
+        } catch (e) {}
+        if (hasValidCoordinates(probe) && (probe.geoSource === 'google' || probe.geoSource === 'nominatim')) {
+            $('ucLat').value = Number(probe.lat).toFixed(6);
+            $('ucLng').value = Number(probe.lng).toFixed(6);
+            fonte = probe.geoSource === 'google' ? 'Google' : 'OpenStreetMap';
             const url = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(Number(probe.lat).toFixed(6) + ',' + Number(probe.lng).toFixed(6));
-            info.innerHTML = '✓ Google Maps encontrou: <b>' + escHtml(probe.googleFormattedAddress || query) + '</b> · <a href="' + url + '" target="_blank" rel="noopener">ver no mapa ↗</a>';
+            info.innerHTML = '✓ ' + fonte + ' encontrou: <b>' + escHtml(probe.googleFormattedAddress || query) + '</b> · <a href="' + url + '" target="_blank" rel="noopener">ver no mapa ↗</a>';
+            flash(['ucLat', 'ucLng']);
         } else {
-            info.textContent = 'O Google não localizou este endereço. Confira o texto ou digite a latitude/longitude.';
+            info.textContent = 'O endereço não foi localizado. Confira o texto ou digite a latitude/longitude.';
         }
     };
-    $('unitNewForm').onsubmit = async function(e) {
+
+    /* ---------- pesquisa na web ---------- */
+    const webQueryDefault = function() {
+        const c = $('ucCnpj').value.replace(/\D/g, '');
+        if (!norm($('ucNome').value) && c.length === 14) return formatCnpj(c);
+        return [norm($('ucNome').value), norm($('ucCid').value), norm($('ucCid').value) ? $('ucUF').value : ''].filter(Boolean).join(', ');
+    };
+    const setGoogleLink = function(q) { $('ucWebGoogle').href = 'https://www.google.com/search?q=' + encodeURIComponent(q || webQueryDefault()); };
+    const openWeb = function() {
+        $('ucWeb').hidden = false;
+        $('ucWebQ').value = webQueryDefault();
+        setGoogleLink($('ucWebQ').value);
+        $('ucWebQ').focus();
+        if (norm($('ucWebQ').value).length >= 3) runWeb();
+    };
+    const runWeb = async function() {
+        const q = norm($('ucWebQ').value);
+        const box = $('ucWebRes'), msg = $('ucWebMsg');
+        setGoogleLink(q);
+        if (q.length < 3) { msg.className = 'crud-web-msg'; msg.textContent = 'Digite ao menos 3 caracteres (nome, endereço ou CNPJ).'; return; }
+        box.innerHTML = '<div class="crud-web-msg">Pesquisando na web…</div>';
+        msg.className = 'crud-web-msg';
+        msg.textContent = 'Campos vazios no resultado não apagam o que já está preenchido no formulário.';
+        $('ucWebGo').disabled = true;
+        let out;
+        try { out = await unitWebSearch(q); } catch (e) { out = { results: [], notes: ['Falha na pesquisa: ' + e.message] }; }
+        $('ucWebGo').disabled = false;
+        crudWebResults = out.results;
+        box.innerHTML = out.results.map(function(r, i) {
+            const src = r.source === 'google' ? '<span class="crud-src src-google">Google Maps</span>' : r.source === 'osm' ? '<span class="crud-src src-osm">OpenStreetMap</span>' : '<span class="crud-src src-cnpj">Receita Federal · CNPJ</span>';
+            const extra = [r.phone ? '☎ ' + r.phone : '', r.site ? '🔗 ' + r.site : '', r.cnpj ? 'CNPJ ' + r.cnpj : ''].filter(Boolean).join(' · ');
+            return '<div class="crud-res"><div><b>' + escHtml(r.name || '(sem nome)') + '</b>' + src +
+                '<small>' + escHtml(r.address || 'endereço não informado') + '</small>' +
+                (r.alias ? '<small>Nome fantasia: ' + escHtml(r.alias) + '</small>' : '') +
+                (extra ? '<small>' + escHtml(extra) + '</small>' : '') +
+                (r.warn ? '<small class="warn">△ ' + escHtml(r.warn) + '</small>' : '') +
+                (r.mapUrl ? '<small><a href="' + escHtml(r.mapUrl) + '" target="_blank" rel="noopener">ver no mapa ↗</a></small>' : '') +
+                '</div><button type="button" class="outline" data-tr-use="' + i + '">⇩ Transcrever</button></div>';
+        }).join('') || '<div class="crud-web-msg">Nenhum resultado encontrado. Tente outro termo (ex.: nome + cidade, endereço ou CNPJ) ou abra a pesquisa no Google.</div>';
+        if (out.notes && out.notes.length) box.insertAdjacentHTML('beforeend', '<div class="crud-web-msg">' + out.notes.map(escHtml).join('<br>') + '</div>');
+    };
+    $('ucWebBtn').onclick = function() { if ($('ucWeb').hidden) openWeb(); else $('ucWebQ').focus(); };
+    $('ucWebClose').onclick = function() { $('ucWeb').hidden = true; };
+    $('ucWebGo').onclick = runWeb;
+    $('ucWebQ').addEventListener('keydown', function(e) { if (e.key === 'Enter') { e.preventDefault(); runWeb(); } });
+    $('ucWebQ').addEventListener('input', function() { setGoogleLink(this.value); });
+    $('ucWebRes').onclick = async function(e) {
+        const b = e.target.closest('[data-tr-use]');
+        if (!b) return;
+        let r = crudWebResults[Number(b.dataset.trUse)];
+        if (!r) return;
+        const want = {};
+        document.querySelectorAll('#ucWeb [data-tr]').forEach(function(c) { want[c.dataset.tr] = c.checked; });
+        if (!Object.keys(want).some(function(k) { return want[k]; })) return alert('Marque ao menos um tipo de dado para transcrever.');
+        b.disabled = true;
+        b.textContent = '… buscando detalhes';
+        if (r.placeId && !r.detailed) r = await enrichGooglePlace(r);
+        b.disabled = false;
+        b.textContent = '⇩ Transcrever';
+        const changed = [];
+        const set = function(idx, val) { if (norm(val)) { $(idx).value = norm(val); changed.push(idx); } };
+        if (want.nome) set('ucNome', r.name);
+        if (want.endereco && r.parts) {
+            set('ucLog', r.parts.logradouro);
+            set('ucNum', r.parts.numero);
+            set('ucBai', r.parts.bairro);
+            set('ucCid', r.parts.cidade);
+            if (r.parts.uf && UF_LIST.indexOf(r.parts.uf) >= 0) { $('ucUF').value = r.parts.uf; changed.push('ucUF'); }
+            if (norm(r.parts.cep)) { $('ucCep').value = formatCep(r.parts.cep); changed.push('ucCep'); }
+            /* endereço transcrito: a coordenada antiga deixa de valer, salvo se vier outra a seguir */
+            if (changed.some(function(x) { return ['ucLog', 'ucNum', 'ucCid', 'ucCep'].indexOf(x) >= 0; }) && fonte !== 'Manual') {
+                $('ucLat').value = '';
+                $('ucLng').value = '';
+                fonte = '';
+            }
+        }
+        if (want.coord && validBrazilCoord(r.lat, r.lng)) {
+            $('ucLat').value = Number(r.lat).toFixed(6);
+            $('ucLng').value = Number(r.lng).toFixed(6);
+            fonte = r.source === 'google' ? 'Google' : 'OpenStreetMap';
+            changed.push('ucLat', 'ucLng');
+            $('ucLocateInfo').textContent = 'Coordenada transcrita do ' + (r.source === 'google' ? 'Google Maps' : 'OpenStreetMap') + '.';
+        }
+        if (want.contato) { set('ucTel', r.phone); set('ucSite', r.site); }
+        if (want.cnpj && r.cnpj) set('ucCnpj', r.cnpj);
+        preview();
+        checkDup();
+        flash(changed);
+        const msg = $('ucWebMsg');
+        msg.className = changed.length ? 'crud-web-msg ok' : 'crud-web-msg';
+        msg.textContent = changed.length ? '✓ ' + changed.length + ' campo(s) transcrito(s) de “' + (r.name || 'resultado') + '”. Confira o formulário e clique em ' + (isNew ? '“Cadastrar unidade”' : '“Salvar alterações”') + '.' : 'Este resultado não tem dados para os itens marcados.';
+    };
+
+    /* ---------- inativar / reativar (sem exclusão) ---------- */
+    if ($('ucToggleActive')) {
+        $('ucToggleActive').onclick = function() {
+            $('ucAtivo').checked = !wasActive;
+            syncActive();
+            $('ucForm').requestSubmit();
+        };
+    }
+
+    /* ---------- salvar ---------- */
+    $('ucForm').onsubmit = async function(e) {
         e.preventDefault();
         if (!this.reportValidity()) return;
-        const latV = $('afLat').value.trim(), lngV = $('afLng').value.trim();
+        const latV = $('ucLat').value.trim(), lngV = $('ucLng').value.trim();
         if ((latV === '') !== (lngV === '')) return alert('Informe latitude e longitude juntas, ou deixe as duas em branco.');
         if (latV !== '' && !validBrazilCoord(Number(latV), Number(lngV))) return alert('As coordenadas informadas ficam fora do Brasil. Confira latitude e longitude.');
-        const nome = norm($('nuNome').value);
-        const exact = stops.find(function(s) { return key(s.name) === key(nome); });
-        if (exact) return alert('Já existe a unidade "' + exact.name + '" (' + exact.id + '). Use-a na busca, ou corrija o endereço dela pelo botão ✎ Corrigir endereço.');
+        const nome = norm($('ucNome').value);
+        const exact = sheetUnitsAll.find(function(x) { return norm(x.id) !== id && key(x.cliente) === key(nome); });
+        if (exact) return alert('Já existe a unidade "' + exact.cliente + '" (' + norm(exact.id) + (crudIsActive(exact) ? '' : ', inativa') + '). Abra o cadastro dela (aviso abaixo do nome) em vez de duplicar.');
+        const cnpjD = $('ucCnpj').value.replace(/\D/g, '');
+        if (cnpjD && cnpjD.length !== 14) return alert('O CNPJ deve ter 14 dígitos (ou fique em branco).');
+        const ativo = $('ucAtivo').checked;
+        const inRoute = !isNew && (selected.has(id) || !!(route && route.ordered && route.ordered.some(function(s) { return s.id === id; })));
+        if (!isNew && wasActive && !ativo) {
+            if (!confirm('Inativar "' + nome + '"?\n\nA unidade deixa de aparecer em “Unidades disponíveis” no planejamento' + (inRoute ? ' e será retirada da rota em montagem' : '') + '. Ela NÃO é excluída: continua na aba Unidades do Google Sheets e no histórico das rotas, e pode ser reativada neste cadastro.')) {
+                $('ucAtivo').checked = true;
+                syncActive();
+                return;
+            }
+        }
         const r = read();
         const payload = {
             cliente: nome,
-            baseId: $('nuBase').value,
-            urgencia: $('nuUrg').value,
+            tipo: $('ucTipo').value,
+            cnpj: cnpjD ? formatCnpj(cnpjD) : '',
+            telefone: norm($('ucTel').value),
+            site: norm($('ucSite').value),
+            baseId: $('ucBase').value,
+            urgencia: $('ucUrg').value,
+            ativo: ativo ? 'Sim' : 'Não',
             logradouro: norm(r.logradouro),
             numero: norm(r.numero),
             bairro: norm(r.bairro),
             cidade: norm(r.cidade),
             uf: r.uf,
             cep: r.cep,
-            referencia: norm($('afRef').value),
+            referencia: norm($('ucRef').value),
             lat: latV === '' ? '' : Number(latV),
             lng: lngV === '' ? '' : Number(lngV),
-            fonteCoord: latV === '' ? '' : (fonte || 'Manual')
+            fonteCoord: latV === '' ? '' : (fonte || 'Manual'),
+            observacoes: norm($('ucObs').value)
         };
-        const addNow = $('nuAdd').checked;
-        const btn = $('afSave');
+        if (!isNew) payload.id = id;
+        const addNow = ativo && $('ucAdd').checked;
+        const btn = $('ucSave');
+        const btnTxt = btn.textContent;
         btn.disabled = true;
-        btn.textContent = 'Cadastrando…';
+        if ($('ucToggleActive')) $('ucToggleActive').disabled = true;
+        btn.textContent = 'Salvando…';
+        let res;
         try {
-            const res = await sheetsCall('salvarUnidade', { unidade: payload });
-            await loadCadastro();
-            setSheetsStatus(true);
-            closeModal();
-            $('search').value = nome;
-            setUnitsOpen(true);
-            renderUnits();
-            alert('Unidade "' + nome + '" cadastrada (' + res.id + ').\n' + res.endereco + (res.situacao === 'OK' ? '' : '\nSem número: ela aparece como "endereço a revisar".'));
-            const created = stops.find(function(s) { return s.id === res.id; });
-            if (addNow && created && !selected.has(created.id)) toggle(created.id);
+            res = await sheetsCall('salvarUnidade', { unidade: payload }, { timeout: 45000 });
         } catch (err) {
             btn.disabled = false;
-            btn.textContent = 'Cadastrar unidade';
-            alert('Não foi possível cadastrar a unidade: ' + err.message);
+            btn.textContent = btnTxt;
+            if ($('ucToggleActive')) $('ucToggleActive').disabled = false;
+            alert('Não foi possível salvar a unidade: ' + err.message);
+            return;
+        }
+        let reloadError = '';
+        try {
+            await loadCadastro();
+            setSheetsStatus(true);
+        } catch (err2) {
+            reloadError = err2.message;
+        }
+        if (inRoute) invalidateRoute();
+        /* salvo: fecha o modal e volta ao painel de planejamento */
+        closeModal();
+        tabs('plan');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        const savedId = res && res.id ? res.id : id;
+        if (isNew && ativo) {
+            $('search').value = nome;
+            setUnitsOpen(true);
+        }
+        render();
+        const verb = isNew ? 'cadastrada' : (wasActive && !ativo ? 'inativada' : (!wasActive && ativo ? 'reativada' : 'atualizada'));
+        showToast('✓ Unidade "' + nome + '" ' + verb + ' (' + savedId + ') no Google Sheets.' +
+            (ativo && res && res.situacao === 'Revisar' ? ' Sem número no endereço: ela aparece como “endereço a revisar”.' : '') +
+            (reloadError ? ' △ O cadastro não pôde ser recarregado agora (' + reloadError + '); use Preferências → Recarregar.' : ''), reloadError ? 'warn' : '');
+        if (addNow) {
+            const created = stops.find(function(s) { return s.id === savedId; });
+            if (created && !selected.has(created.id)) toggle(created.id);
         }
     };
+}
+
+/* ---------------- pesquisa na web: fontes ---------------- */
+function formatCnpj(d) {
+    d = String(d || '').replace(/\D/g, '');
+    return d.length === 14 ? d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5') : norm(d);
+}
+
+function formatPhoneBR(v) {
+    const d = String(v || '').replace(/\D/g, '');
+    if (d.length === 10) return '(' + d.slice(0, 2) + ') ' + d.slice(2, 6) + '-' + d.slice(6);
+    if (d.length === 11) return '(' + d.slice(0, 2) + ') ' + d.slice(2, 7) + '-' + d.slice(7);
+    return norm(v);
+}
+
+/* Textos da Receita vêm em maiúsculas: "RUA DOMINGOS CORDEIRO" → "Rua Domingos Cordeiro". */
+function titleCasePt(v) {
+    const small = ['de', 'da', 'do', 'das', 'dos', 'e', 'em', 'na', 'no', 'nas', 'nos', 'a', 'o'];
+    return norm(v).toLowerCase().split(/\s+/).map(function(w, i) {
+        if (!w) return w;
+        if (i > 0 && small.indexOf(w) >= 0) return w;
+        if (/^(ii|iii|iv|vi|vii|viii|ix|xi|xii|bl|sl)$/.test(w)) return w.toUpperCase();
+        return w.charAt(0).toUpperCase() + w.slice(1);
+    }).join(' ');
+}
+
+const STREET_ABBR = [[/^R\.\s*/i, 'Rua '], [/^Av\.\s*/i, 'Avenida '], [/^Al\.\s*/i, 'Alameda '], [/^P(ç|c)a?\.\s*/i, 'Praça '], [/^Estr\.\s*/i, 'Estrada '], [/^Rod\.\s*/i, 'Rodovia '], [/^Tv\.\s*/i, 'Travessa '], [/^Trav\.\s*/i, 'Travessa '], [/^Lgo\.\s*/i, 'Largo ']];
+function expandStreet(v) {
+    let s = norm(v);
+    STREET_ABBR.forEach(function(p) { s = s.replace(p[0], p[1]); });
+    return s;
+}
+
+/* "R. Conde de Bonfim, 1033 - Tijuca, Rio de Janeiro - RJ, 20530-001, Brasil" → partes */
+function parseBrAddress(text) {
+    const out = { logradouro: '', numero: '', bairro: '', cidade: '', uf: '', cep: '' };
+    let t = norm(text).replace(/,?\s*(Brasil|Brazil)\s*$/i, '');
+    const cepM = t.match(/\b(\d{5})-?(\d{3})\b/);
+    if (cepM) {
+        out.cep = cepM[1] + '-' + cepM[2];
+        t = t.replace(cepM[0], '').replace(/,\s*,/g, ',').replace(/[,\s]+$/, '');
+    }
+    const cityM = t.match(/(?:^|,)\s*([^,]+?)\s*-\s*([A-Za-z]{2})\s*$/);
+    if (cityM) {
+        out.cidade = cityM[1].trim();
+        out.uf = normalizeUF(cityM[2]);
+        t = t.slice(0, cityM.index).replace(/[,\s]+$/, '');
+    }
+    const parts = t.split(' - ');
+    if (parts.length > 1) out.bairro = parts.pop().trim();
+    const head = parts.join(' - ').split(',');
+    out.logradouro = expandStreet(head[0] || '');
+    if (head[1]) out.numero = head[1].trim();
+    if (!out.bairro && head[2]) out.bairro = head[2].trim();
+    return out;
+}
+
+async function fetchJSONTimeout(url, ms) {
+    const r = await withTimeout(fetch(url, { headers: { Accept: 'application/json' } }).catch(function() { return null; }), ms || 9000, null);
+    if (!r || !r.ok) return null;
+    try { return await r.json(); } catch (e) { return null; }
+}
+
+async function lookupCep(d) {
+    const j = await fetchJSONTimeout('https://viacep.com.br/ws/' + d + '/json/', 8000);
+    if (!j || j.erro) return null;
+    return { logradouro: norm(j.logradouro), bairro: norm(j.bairro), cidade: norm(j.localidade), uf: normalizeUF(j.uf), cep: norm(j.cep) };
+}
+
+async function searchCnpj(d) {
+    const j = await fetchJSONTimeout('https://brasilapi.com.br/api/cnpj/v1/' + d, 12000);
+    if (!j || !j.cnpj && !j.razao_social) return null;
+    const tipo = titleCasePt(j.descricao_tipo_de_logradouro);
+    let log = titleCasePt(j.logradouro);
+    if (tipo && key(log).indexOf(key(tipo)) !== 0) log = tipo + ' ' + log;
+    const parts = {
+        logradouro: expandStreet(log),
+        numero: norm(j.numero) === 'S/N' || norm(j.numero) === 'SN' ? 'S/N' : norm(j.numero),
+        bairro: titleCasePt(j.bairro),
+        cidade: titleCasePt(j.municipio),
+        uf: normalizeUF(j.uf),
+        cep: formatCep(j.cep)
+    };
+    const situ = norm(j.descricao_situacao_cadastral);
+    return {
+        source: 'cnpj',
+        name: norm(j.razao_social),
+        alias: norm(j.nome_fantasia),
+        address: composeAddress(parts) + (norm(j.complemento) ? ' (' + titleCasePt(j.complemento) + ')' : ''),
+        parts: parts,
+        lat: null, lng: null,
+        phone: formatPhoneBR(j.ddd_telefone_1),
+        site: '',
+        cnpj: formatCnpj(d),
+        warn: situ && key(situ) !== 'ativa' ? 'Situação cadastral na Receita: ' + situ : '',
+        detailed: true
+    };
+}
+
+function placesStatusOk(status) {
+    return window.google && google.maps && google.maps.places && status === google.maps.places.PlacesServiceStatus.OK;
+}
+
+function searchGooglePlaces(q) {
+    return new Promise(function(resolve) {
+        if (!(gmapsReady && placesService)) return resolve({ results: [], note: 'Google Maps indisponível nesta sessão (sem chave ou sem conexão): pesquisa feita só nas demais fontes.' });
+        try {
+            placesService.textSearch({ query: q, region: 'br' }, function(results, status) {
+                if (!placesStatusOk(status)) {
+                    const zero = window.google && status === google.maps.places.PlacesServiceStatus.ZERO_RESULTS;
+                    return resolve({ results: [], note: zero ? '' : 'Google Maps (Places) não respondeu: ' + status + '.' });
+                }
+                resolve({
+                    results: (results || []).slice(0, 6).map(function(p) {
+                        const loc = p.geometry && p.geometry.location;
+                        const lat = loc ? loc.lat() : null, lng = loc ? loc.lng() : null;
+                        return {
+                            source: 'google',
+                            name: norm(p.name),
+                            address: norm(p.formatted_address),
+                            parts: parseBrAddress(p.formatted_address),
+                            lat: lat, lng: lng,
+                            placeId: p.place_id,
+                            mapUrl: p.place_id ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(norm(p.name)) + '&query_place_id=' + encodeURIComponent(p.place_id) : '',
+                            warn: p.business_status && p.business_status !== 'OPERATIONAL' ? 'Google indica: ' + (p.business_status === 'CLOSED_PERMANENTLY' ? 'fechado permanentemente' : 'fechado temporariamente') : ''
+                        };
+                    })
+                });
+            });
+        } catch (e) {
+            resolve({ results: [], note: 'Google Maps (Places) indisponível: ' + e.message });
+        }
+    });
+}
+
+/* Detalhes (endereço por partes, telefone, site) só para o resultado escolhido — evita custo de API à toa. */
+function enrichGooglePlace(r) {
+    return new Promise(function(resolve) {
+        if (!(gmapsReady && placesService) || !r.placeId) return resolve(r);
+        const done = function(d) { resolve(Object.assign({}, r, d || {}, { detailed: true })); };
+        const timer = setTimeout(function() { done(null); }, 9000);
+        try {
+            placesService.getDetails({ placeId: r.placeId, fields: ['name', 'formatted_address', 'address_components', 'geometry', 'formatted_phone_number', 'website'] }, function(p, status) {
+                clearTimeout(timer);
+                if (!placesStatusOk(status) || !p) return done(null);
+                const comps = p.address_components || [];
+                const get = function(type, short) {
+                    const c = comps.find(function(x) { return (x.types || []).indexOf(type) >= 0; });
+                    return c ? (short ? c.short_name : c.long_name) : '';
+                };
+                const parsed = parseBrAddress(p.formatted_address || r.address);
+                const parts = {
+                    logradouro: get('route') || parsed.logradouro,
+                    numero: get('street_number') || parsed.numero,
+                    bairro: get('sublocality_level_1') || get('sublocality') || get('neighborhood') || parsed.bairro,
+                    cidade: get('administrative_area_level_2') || get('locality') || parsed.cidade,
+                    uf: normalizeUF(get('administrative_area_level_1', true)) || parsed.uf,
+                    cep: get('postal_code') || parsed.cep
+                };
+                const loc = p.geometry && p.geometry.location;
+                done({
+                    name: norm(p.name) || r.name,
+                    address: norm(p.formatted_address) || r.address,
+                    parts: parts,
+                    lat: loc ? loc.lat() : r.lat,
+                    lng: loc ? loc.lng() : r.lng,
+                    phone: norm(p.formatted_phone_number),
+                    site: norm(p.website)
+                });
+            });
+        } catch (e) {
+            clearTimeout(timer);
+            done(null);
+        }
+    });
+}
+
+async function searchOpenStreetMap(q) {
+    const url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&extratags=1&limit=6&countrycodes=br&accept-language=pt-BR&q=' + encodeURIComponent(q);
+    const list = await fetchJSONTimeout(url, 9000);
+    if (!Array.isArray(list)) return { results: [], note: 'OpenStreetMap não respondeu agora.' };
+    return {
+        results: list.map(function(x) {
+            const a = x.address || {};
+            const iso = String(a['ISO3166-2-lvl4'] || '').replace(/^BR-/, '');
+            const parts = {
+                logradouro: norm(a.road || a.pedestrian || a.footway),
+                numero: norm(a.house_number),
+                bairro: norm(a.suburb || a.neighbourhood || a.quarter || a.city_district),
+                cidade: norm(a.city || a.town || a.village || a.municipality),
+                uf: normalizeUF(iso) || normalizeUF(UF_NAMES[key(a.state)] || ''),
+                cep: norm(a.postcode)
+            };
+            const ex = x.extratags || {};
+            return {
+                source: 'osm',
+                name: norm(x.name) || norm(String(x.display_name || '').split(',')[0]),
+                address: composeAddress(parts) || norm(x.display_name),
+                parts: parts,
+                lat: Number(x.lat), lng: Number(x.lon),
+                phone: norm(ex.phone || ex['contact:phone']),
+                site: norm(ex.website || ex['contact:website']),
+                mapUrl: 'https://www.openstreetmap.org/' + x.osm_type + '/' + x.osm_id,
+                detailed: true
+            };
+        })
+    };
+}
+
+async function unitWebSearch(q) {
+    const notes = [];
+    let results = [];
+    let textQuery = q;
+    const digits = q.replace(/\D/g, '');
+    if (digits.length === 14 && q.replace(/[\d.\-\/\s]/g, '') === '') {
+        const c = await searchCnpj(digits);
+        if (c) {
+            results.push(c);
+            /* com a razão social/nome fantasia, procura também a localização no mapa */
+            textQuery = [c.alias || c.name, c.parts.cidade, c.parts.uf].filter(Boolean).join(', ');
+        } else {
+            notes.push('CNPJ não encontrado na BrasilAPI (Receita Federal) ou serviço indisponível.');
+            textQuery = '';
+        }
+    }
+    if (textQuery) {
+        const both = await Promise.all([
+            withTimeout(searchGooglePlaces(textQuery), 12000, { results: [], note: 'Google Maps demorou para responder.' }),
+            withTimeout(searchOpenStreetMap(textQuery), 12000, { results: [], note: 'OpenStreetMap demorou para responder.' })
+        ]);
+        both.forEach(function(b) {
+            results = results.concat(b.results || []);
+            if (b.note) notes.push(b.note);
+        });
+    }
+    return { results: results, notes: notes };
 }
 
 /* ================================================================
@@ -8210,6 +8861,7 @@ $('syncPendingBtn').onclick = async function() {
 updateHistoryNotice();
 renderEditBanner();
 $('unitNewBtn').onclick = function() { openNewUnitForm(''); };
+$('unitsCrudBtn').onclick = function() { openUnitsCrud({}); };
 initSheets();
 </script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/v31edd6df95cf4e85bb4c19e7a9bdbcba1788362987495" integrity="sha512-iIg7k2xntmwu6/uSb5tpc/hySgZc4eoL31yB29W6tJFo2akwjPWcEqnCEdJvGexCL0KEQwVYv5BlowfhVz26hg==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79","spa":2}' crossorigin="anonymous"></script>
