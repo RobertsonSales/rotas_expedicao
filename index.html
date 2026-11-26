@@ -3506,9 +3506,14 @@ body.landing-lock {
 /* v13 · cadastro de unidades pelo menu lateral (inclusão, edição e inativação) */
 .modal.unit-crud { width: min(980px, 100%) }
 .crud-toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap }
-.crud-toolbar input { flex: 1 1 280px; min-width: 200px; padding: 10px 11px; border: 1px solid var(--line); border-radius: 9px; background: var(--card); color: var(--ink); font-size: 12px }
+.crud-toolbar input { flex: 1 1 200px; min-width: 170px; padding: 10px 11px; border: 1px solid var(--line); border-radius: 9px; background: var(--card); color: var(--ink); font-size: 12px }
 .crud-toolbar select { padding: 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--card); color: var(--ink); font-size: 12px }
 .crud-toolbar .primary { width: auto; margin-top: 0 }
+#crudUF { width: 98px }
+#crudCity { width: 170px }
+.crud-toolbar .outline, .crud-toolbar .primary { white-space: nowrap; padding-top: 9px; padding-bottom: 9px }
+#crudCity:disabled { opacity: .55 }
+@media (max-width: 720px) { #crudUF, #crudCity, #crudStatus { flex: 1 1 30% } }
 .modal-body p.crud-hint { font-size: 10.5px; margin: 10px 0 8px }
 .crud-count { font-size: 10px; color: var(--muted); margin-bottom: 6px }
 .crud-list { border: 1px solid var(--line); border-radius: 12px; max-height: min(56vh, 520px); overflow: auto }
@@ -4830,7 +4835,7 @@ async function saveCurrentRoute(mode) {
    ================================================================ */
 let sheetUnitsAll = [];            /* todas as unidades da planilha, inclusive inativas */
 const UNIT_TIPOS = ['Cliente', 'Interno (Labmedic)'];
-const crudView = { search: '', status: 'ativas' };
+const crudView = { search: '', status: 'ativas', uf: '', city: '' };
 let crudWebResults = [];
 
 function crudIsActive(u) { return key(u && u.ativo) !== 'nao'; }
@@ -4885,8 +4890,11 @@ function openNewUnitForm(prefillName) {
 /* ---------------- lista ---------------- */
 function openUnitCrudList() {
     const body = '<div class="crud-toolbar">' +
-        '<input id="crudSearch" type="search" autocomplete="off" placeholder="🔎  Buscar por nome, código, cidade, bairro, base ou CNPJ" value="' + escHtml(crudView.search) + '">' +
+        '<input id="crudSearch" type="search" autocomplete="off" placeholder="🔎  Buscar por nome, código, bairro, base ou CNPJ" value="' + escHtml(crudView.search) + '">' +
+        '<select id="crudUF" aria-label="UF" title="UF onde a unidade está situada"><option value="">Todas as UFs</option>' + UF_LIST.map(function(x) { return '<option>' + x + '</option>'; }).join('') + '</select>' +
+        '<select id="crudCity" aria-label="Cidade" title="Cidade onde a unidade está situada"><option value="">Todas as cidades</option></select>' +
         '<select id="crudStatus" aria-label="Situação cadastral"><option value="ativas">Ativas</option><option value="inativas">Inativas</option><option value="todas">Todas</option></select>' +
+        '<button type="button" class="outline crud-web-btn" id="crudWeb" title="Pesquisar na web a unidade a incluir, limitada à UF/cidade escolhida">🌐 Pesquisar na web</button>' +
         '<button type="button" class="primary" id="crudNew">＋ Nova unidade</button></div>' +
         '<p class="crud-hint">Inclua, edite ou inative unidades/clientes da aba <b>Unidades</b> do Google Sheets. Não há exclusão: a unidade inativada deixa de aparecer no planejamento, mas continua na planilha e no histórico das rotas, e pode ser reativada.</p>' +
         '<div class="crud-count" id="crudCount"></div><div class="crud-list" id="crudList"></div>';
@@ -4899,6 +4907,8 @@ function openUnitCrudList() {
             const on = crudIsActive(u);
             if (crudView.status === 'ativas' && !on) return false;
             if (crudView.status === 'inativas' && on) return false;
+            if (crudView.uf && normalizeUF(u.uf) !== crudView.uf) return false;
+            if (crudView.city && crudFold(u.cidade) !== crudFold(crudView.city)) return false;
             if (!tokens.length) return true;
             const hay = crudFold([u.id, u.cliente, u.endereco, u.bairro, u.cidade, u.uf, u.cnpj, u.tipo, crudBaseName(norm(u.baseId))].join(' '));
             return tokens.every(function(t) { return hay.includes(t); });
@@ -4916,13 +4926,48 @@ function openUnitCrudList() {
                 '<div class="crud-meta">' + escHtml(norm(u.cidade) || '—') + (norm(u.uf) ? ' · ' + escHtml(u.uf) : '') + '<small>' + escHtml(crudBaseName(norm(u.baseId)) || 'sem base') + '</small></div>' +
                 '<div class="crud-tags">' + tags + '</div>' +
                 '<button type="button" class="outline" data-crud-edit="' + escHtml(norm(u.id)) + '">✎ Editar</button></div>';
-        }).join('') || '<div class="crud-empty">Nenhuma unidade encontrada.' + (crudView.search ? '<button type="button" class="outline" id="crudNewFromSearch">＋ Cadastrar “' + escHtml(crudView.search) + '”</button>' : '') + '</div>';
-        if ($('crudNewFromSearch')) $('crudNewFromSearch').onclick = function() { openUnitCrudForm(null, { prefillName: crudView.search }); };
+        }).join('') || '<div class="crud-empty">Nenhuma unidade encontrada.' + (crudView.search ? '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button type="button" class="outline crud-web-btn" id="crudWebFromEmpty">🌐 Pesquisar “' + escHtml(crudView.search) + '” na web' + (crudView.uf ? ' (' + escHtml((crudView.city ? crudView.city + ' - ' : '') + crudView.uf) + ')' : '') + '</button><button type="button" class="outline" id="crudNewFromSearch">＋ Cadastrar manualmente</button></div>' : '') + '</div>';
+        if ($('crudWebFromEmpty')) $('crudWebFromEmpty').onclick = function() { $('crudWeb').click(); };
+        if ($('crudNewFromSearch')) $('crudNewFromSearch').onclick = function() { openUnitCrudForm(null, { prefillName: crudView.search, prefillUF: crudView.uf, prefillCity: crudView.city }); };
     };
     draw();
     $('crudSearch').oninput = function() { crudView.search = norm(this.value); draw(); };
     $('crudStatus').onchange = function() { crudView.status = this.value; draw(); };
-    $('crudNew').onclick = function() { openUnitCrudForm(null, { prefillName: '' }); };
+    /* UF/cidade: filtram a lista e limitam a pesquisa na web da nova unidade */
+    const fillListCities = async function() {
+        const sel = $('crudCity');
+        const uf = crudView.uf;
+        if (!uf) { sel.innerHTML = '<option value="">Todas as cidades</option>'; sel.disabled = true; return; }
+        sel.disabled = true;
+        sel.innerHTML = '<option value="">Carregando cidades…</option>';
+        let names = await ibgeCities(uf);
+        if (!names.length) names = Array.from(new Set(sheetUnitsAll.filter(function(x) { return normalizeUF(x.uf) === uf && norm(x.cidade); }).map(function(x) { return norm(x.cidade); }))).sort(function(a, b) { return a.localeCompare(b, 'pt-BR'); });
+        if (!$('crudCity') || crudView.uf !== uf) return;
+        sel.innerHTML = '<option value="">Todas as cidades de ' + uf + '</option>' + names.map(function(n) { return '<option' + (crudFold(n) === crudFold(crudView.city) ? ' selected' : '') + '>' + escHtml(n) + '</option>'; }).join('');
+        sel.disabled = false;
+    };
+    $('crudUF').value = crudView.uf;
+    fillListCities();
+    $('crudUF').onchange = function() { crudView.uf = this.value; crudView.city = ''; fillListCities(); draw(); };
+    $('crudCity').onchange = function() { crudView.city = this.value; draw(); };
+    const newOpts = function(extra) {
+        return Object.assign({ prefillName: /^[\d.\-\/\s]+$/.test(crudView.search) ? '' : crudView.search, prefillUF: crudView.uf, prefillCity: crudView.city }, extra || {});
+    };
+    $('crudWeb').onclick = function() {
+        if (!crudView.uf) {
+            alert('Escolha a UF (e, se possível, a cidade) onde a unidade está situada: a pesquisa na web fica limitada a essa localidade.');
+            $('crudUF').focus();
+            return;
+        }
+        if (norm(crudView.search).length < 3) {
+            alert('Digite na caixa de busca o nome, o endereço ou o CNPJ da unidade a pesquisar.');
+            $('crudSearch').focus();
+            return;
+        }
+        openUnitCrudForm(null, newOpts({ webSearch: { q: crudView.search, uf: crudView.uf, city: crudView.city } }));
+    };
+    $('crudSearch').addEventListener('keydown', function(e) { if (e.key === 'Enter' && crudView.uf) { e.preventDefault(); $('crudWeb').click(); } });
+    $('crudNew').onclick = function() { openUnitCrudForm(null, newOpts()); };
     $('crudList').onclick = function(e) {
         const row = e.target.closest('[data-crud-edit]');
         if (!row) return;
@@ -4950,7 +4995,7 @@ function openUnitCrudForm(u, opts) {
     const tipoSel = norm(v.tipo) || 'Cliente';
     const tipos = UNIT_TIPOS.indexOf(tipoSel) >= 0 ? UNIT_TIPOS : UNIT_TIPOS.concat([tipoSel]);
     const tipoOptions = tipos.map(function(x) { return '<option' + (x === tipoSel ? ' selected' : '') + '>' + escHtml(x) + '</option>'; }).join('');
-    const ufSel = isNew ? ((cur && cur.state) || 'RJ') : (normalizeUF(v.uf) || 'RJ');
+    const ufSel = isNew ? (opts.prefillUF || (cur && cur.state) || 'RJ') : (normalizeUF(v.uf) || 'RJ');
     const ufOptions = UF_LIST.map(function(x) { return '<option' + (x === ufSel ? ' selected' : '') + '>' + x + '</option>'; }).join('');
     const la = parseCoord(v.lat), ln = parseCoord(v.lng);
     const hasCoord = validBrazilCoord(la, ln);
@@ -4996,7 +5041,7 @@ function openUnitCrudForm(u, opts) {
         '<label class="bf-wide">Logradouro *' + inp('ucLog', v.logradouro, ' required maxlength="120" placeholder="Ex.: Rua Gonçalves Ledo"') + '</label>' +
         '<label>Número' + inp('ucNum', v.numero, ' maxlength="12" placeholder="Ex.: 120 ou S/N"') + '</label>' +
         '<label>Bairro' + inp('ucBai', v.bairro, ' maxlength="60"') + '</label>' +
-        '<label>Cidade *' + inp('ucCid', v.cidade, ' required maxlength="60"') + '</label>' +
+        '<label>Cidade *' + inp('ucCid', isNew ? (opts.prefillCity || '') : v.cidade, ' required maxlength="60"') + '</label>' +
         '<label>UF *<select id="ucUF" required>' + ufOptions + '</select></label>' +
         '<label>CEP<div class="crud-inline">' + inp('ucCep', v.cep, ' maxlength="9" inputmode="numeric" placeholder="00000-000"') + '<button type="button" class="outline" id="ucCepGo" title="Preencher logradouro, bairro, cidade e UF pelo CEP (ViaCEP)">⌕ Buscar CEP</button></div></label>' +
         '<label>Ponto de referência' + inp('ucRef', v.referencia, ' maxlength="80" placeholder="Ex.: entrada pela lateral"') + '</label>' +
@@ -5164,15 +5209,16 @@ function openUnitCrudForm(u, opts) {
         sel.disabled = false;
         setGoogleLink();
     };
-    const openWeb = async function() {
+    const openWeb = async function(preset) {
         $('ucWeb').hidden = false;
         $('ucWebConfirm').hidden = true;
-        $('ucWebQ').value = webQueryDefault();
-        $('ucWebUF').value = $('ucUF').value || 'RJ';
+        $('ucWebQ').value = preset && preset.q ? preset.q : webQueryDefault();
+        $('ucWebUF').value = (preset && preset.uf) || $('ucUF').value || 'RJ';
         setGoogleLink();
         $('ucWebQ').focus();
-        await fillCities($('ucWebUF').value, norm($('ucCid').value));
+        await fillCities($('ucWebUF').value, preset ? (preset.city || '') : norm($('ucCid').value));
         $('ucWebRes').innerHTML = '<div class="crud-web-msg">Confira a UF e a cidade e clique em <b>Pesquisar</b>.</div>';
+        if (preset && norm($('ucWebQ').value).length >= 3) runWeb();
     };
     const resultHtml = function(r, i) {
         const src = r.source === 'google' ? '<span class="crud-src src-google">Google Maps</span>' : r.source === 'osm' ? '<span class="crud-src src-osm">OpenStreetMap</span>' : '<span class="crud-src src-cnpj">Receita Federal · CNPJ</span>';
@@ -5204,6 +5250,7 @@ function openUnitCrudForm(u, opts) {
         if (out.notes && out.notes.length) box.insertAdjacentHTML('beforeend', '<div class="crud-web-msg">' + out.notes.map(escHtml).join('<br>') + '</div>');
     };
     $('ucWebBtn').onclick = function() { if ($('ucWeb').hidden) openWeb(); else $('ucWebQ').focus(); };
+    if (opts.webSearch) openWeb(opts.webSearch);
     $('ucWebClose').onclick = function() { $('ucWeb').hidden = true; };
     $('ucWebGo').onclick = runWeb;
     $('ucWebQ').addEventListener('keydown', function(e) { if (e.key === 'Enter') { e.preventDefault(); runWeb(); } });
