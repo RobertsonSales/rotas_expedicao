@@ -3541,6 +3541,29 @@ body.landing-lock {
 .crud-web-opts { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; margin: 10px 0 2px; font-size: 10px; font-weight: 800; color: var(--soft) }
 .base-form .crud-web-opts label { display: inline-flex; align-items: center; gap: 4px; margin: 0; font-size: 10.5px; font-weight: 600; color: var(--ink) }
 .crud-web-res { display: grid; gap: 7px; margin-top: 10px; max-height: 320px; overflow: auto }
+.crud-web-loc { display: grid; grid-template-columns: minmax(0, 1fr) 86px minmax(150px, 220px) auto; gap: 7px; align-items: end; margin-top: 10px }
+.base-form .crud-web-loc label { margin: 0 }
+.base-form .crud-web-loc input, .base-form .crud-web-loc select { margin-top: 4px }
+.crud-web-loc .primary { width: auto; margin-top: 0; height: 37px }
+.crud-web-scope { margin-top: 7px; font-size: 10.5px; color: var(--ink) }
+.crud-web-scope b { color: var(--green) }
+.crud-confirm { margin-top: 10px; padding: 12px 13px; border: 2px solid var(--green); border-radius: 12px; background: var(--card) }
+.crud-confirm[hidden] { display: none }
+.crud-web-res[hidden] { display: none }
+.crud-confirm h5 { margin: 0 0 3px; font-size: 12px; color: var(--ink) }
+.crud-confirm > small { display: block; font-size: 10px; color: var(--soft); margin-bottom: 9px; line-height: 1.45 }
+.crud-confirm table { width: 100%; border-collapse: collapse; font-size: 10.5px; table-layout: fixed }
+.crud-confirm th { text-align: left; font-size: 8.5px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); padding: 5px 6px; border-bottom: 1px solid var(--line) }
+.crud-confirm th:first-child { width: 18% }
+.crud-confirm td { padding: 6px; border-bottom: 1px solid var(--line); color: var(--ink); vertical-align: top; word-break: break-word }
+.crud-confirm td.old { color: var(--soft); text-decoration: line-through; text-decoration-color: #c26b5599 }
+.crud-confirm td.new { font-weight: 700; color: var(--green) }
+.crud-confirm td.same { color: var(--soft) }
+.crud-confirm td em { font-style: normal; font-weight: 600; color: #a5521c }
+.crud-confirm .keep td { color: var(--muted); font-style: italic }
+.crud-confirm-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 11px }
+.crud-confirm-actions .primary { width: auto; margin-top: 0 }
+@media (max-width: 720px) { .crud-web-loc { grid-template-columns: 1fr 1fr } .crud-web-loc .crud-web-qwrap { grid-column: 1 / -1 } .crud-web-loc .primary { grid-column: 1 / -1 } }
 .crud-res { display: flex; gap: 10px; justify-content: space-between; align-items: center; padding: 10px 11px; border: 1px solid var(--line); border-radius: 10px; background: var(--card) }
 .crud-res > div { min-width: 0 }
 .crud-res b { font-size: 11px; color: var(--ink) }
@@ -4942,16 +4965,22 @@ function openUnitCrudForm(u, opts) {
         '<button type="button" class="outline crud-web-btn" id="ucWebBtn" title="Pesquisar na web os dados desta unidade/cliente">🌐 Pesquisar na web</button></div></label>' +
         '<div class="bf-wide nu-dup" id="ucDup" hidden></div>' +
         '<div class="bf-wide crud-web" id="ucWeb" hidden>' +
-            '<div class="crud-web-head"><div><b>🌐 Pesquisar dados na web</b><small>Busca no Google Maps, no OpenStreetMap e, quando a pesquisa é um CNPJ, na Receita Federal (BrasilAPI). Escolha o que transcrever e clique em “Transcrever” no resultado desejado; depois confira e salve.</small></div><button type="button" class="link" id="ucWebClose">Fechar ×</button></div>' +
-            '<div class="crud-inline"><input id="ucWebQ" type="search" placeholder="Nome da unidade, endereço ou CNPJ"><button type="button" class="primary" id="ucWebGo">Pesquisar</button></div>' +
+            '<div class="crud-web-head"><div><b>🌐 Pesquisar dados na web</b><small>Escolha a UF e a cidade onde a unidade fica: a busca no Google Maps, no OpenStreetMap e, para CNPJ, na Receita Federal (BrasilAPI) só mostra resultados dessa localidade. Clique em “Usar este resultado”, confira a comparação e confirme para substituir os dados do formulário.</small></div><button type="button" class="link" id="ucWebClose">Fechar ×</button></div>' +
+            '<div class="crud-web-loc">' +
+                '<label class="crud-web-qwrap">Pesquisar<input id="ucWebQ" type="search" placeholder="Nome da unidade, endereço ou CNPJ"></label>' +
+                '<label>UF *<select id="ucWebUF">' + UF_LIST.map(function(x) { return '<option>' + x + '</option>'; }).join('') + '</select></label>' +
+                '<label>Cidade<select id="ucWebCity"><option value="">Todas as cidades da UF</option></select></label>' +
+                '<button type="button" class="primary" id="ucWebGo">Pesquisar</button></div>' +
+            '<div class="crud-web-scope" id="ucWebScope"></div>' +
             '<div class="crud-web-opts">Transcrever:' +
                 '<label><input type="checkbox" data-tr="nome" checked> Nome</label>' +
                 '<label><input type="checkbox" data-tr="endereco" checked> Endereço</label>' +
                 '<label><input type="checkbox" data-tr="coord" checked> Coordenadas</label>' +
                 '<label><input type="checkbox" data-tr="contato" checked> Telefone e site</label>' +
                 '<label><input type="checkbox" data-tr="cnpj" checked> CNPJ</label></div>' +
+            '<div class="crud-confirm" id="ucWebConfirm" hidden></div>' +
             '<div class="crud-web-res" id="ucWebRes"></div>' +
-            '<div class="crud-web-foot"><span class="crud-web-msg" id="ucWebMsg">Campos vazios no resultado não apagam o que já está preenchido no formulário.</span><a id="ucWebGoogle" href="#" target="_blank" rel="noopener">Abrir a pesquisa no Google ↗</a></div>' +
+            '<div class="crud-web-foot"><span class="crud-web-msg" id="ucWebMsg">Os dados do formulário só são substituídos depois que você confirmar o resultado escolhido.</span><a id="ucWebGoogle" href="#" target="_blank" rel="noopener">Abrir a pesquisa no Google ↗</a></div>' +
         '</div>' +
         '<label>Tipo<select id="ucTipo">' + tipoOptions + '</select></label>' +
         '<label>CNPJ' + inp('ucCnpj', v.cnpj, ' maxlength="18" inputmode="numeric" placeholder="00.000.000/0000-00"') + '</label>' +
@@ -5102,96 +5131,197 @@ function openUnitCrudForm(u, opts) {
         }
     };
 
-    /* ---------- pesquisa na web ---------- */
+    /* ---------- pesquisa na web (limitada à UF/cidade escolhida) ---------- */
+    const webLoc = function() { return { uf: $('ucWebUF').value, city: $('ucWebCity').value }; };
+    const locLabel = function(l) { return (l.city ? l.city + ' - ' : '') + l.uf + (l.city ? '' : ' (todas as cidades)'); };
     const webQueryDefault = function() {
         const c = $('ucCnpj').value.replace(/\D/g, '');
         if (!norm($('ucNome').value) && c.length === 14) return formatCnpj(c);
-        return [norm($('ucNome').value), norm($('ucCid').value), norm($('ucCid').value) ? $('ucUF').value : ''].filter(Boolean).join(', ');
+        return norm($('ucNome').value);
     };
-    const setGoogleLink = function(q) { $('ucWebGoogle').href = 'https://www.google.com/search?q=' + encodeURIComponent(q || webQueryDefault()); };
-    const openWeb = function() {
+    const setGoogleLink = function() {
+        const l = webLoc();
+        $('ucWebGoogle').href = 'https://www.google.com/search?q=' + encodeURIComponent([norm($('ucWebQ').value) || webQueryDefault(), l.city, UF_FULL[l.uf] || l.uf].filter(Boolean).join(' '));
+        $('ucWebScope').innerHTML = 'Pesquisa limitada a <b>' + escHtml(locLabel(l)) + '</b>.';
+    };
+    /* cidades da UF: IBGE (lista oficial) ou, sem conexão com o IBGE, as cidades já cadastradas */
+    const fillCities = async function(uf, wanted) {
+        const sel = $('ucWebCity');
+        sel.innerHTML = '<option value="">Carregando cidades…</option>';
+        sel.disabled = true;
+        let names = await ibgeCities(uf);
+        if (!names.length) {
+            names = Array.from(new Set(sheetUnitsAll.filter(function(x) { return normalizeUF(x.uf) === uf && norm(x.cidade); }).map(function(x) { return norm(x.cidade); })))
+                .sort(function(x, y) { return x.localeCompare(y, 'pt-BR'); });
+        }
+        if (!$('ucWebCity') || $('ucWebUF').value !== uf) return;
+        const w = crudFold(wanted);
+        const match = names.find(function(n) { return crudFold(n) === w; });
+        if (wanted && !match) names = names.concat([norm(wanted)]).sort(function(x, y) { return x.localeCompare(y, 'pt-BR'); });
+        sel.innerHTML = '<option value="">Todas as cidades da UF</option>' + names.map(function(n) {
+            return '<option' + ((match ? n === match : n === norm(wanted)) && wanted ? ' selected' : '') + '>' + escHtml(n) + '</option>';
+        }).join('');
+        sel.disabled = false;
+        setGoogleLink();
+    };
+    const openWeb = async function() {
         $('ucWeb').hidden = false;
+        $('ucWebConfirm').hidden = true;
         $('ucWebQ').value = webQueryDefault();
-        setGoogleLink($('ucWebQ').value);
+        $('ucWebUF').value = $('ucUF').value || 'RJ';
+        setGoogleLink();
         $('ucWebQ').focus();
-        if (norm($('ucWebQ').value).length >= 3) runWeb();
+        await fillCities($('ucWebUF').value, norm($('ucCid').value));
+        $('ucWebRes').innerHTML = '<div class="crud-web-msg">Confira a UF e a cidade e clique em <b>Pesquisar</b>.</div>';
+    };
+    const resultHtml = function(r, i) {
+        const src = r.source === 'google' ? '<span class="crud-src src-google">Google Maps</span>' : r.source === 'osm' ? '<span class="crud-src src-osm">OpenStreetMap</span>' : '<span class="crud-src src-cnpj">Receita Federal · CNPJ</span>';
+        const extra = [r.phone ? '☎ ' + r.phone : '', r.site ? '🔗 ' + r.site : '', r.cnpj ? 'CNPJ ' + r.cnpj : ''].filter(Boolean).join(' · ');
+        return '<div class="crud-res"><div><b>' + escHtml(r.name || '(sem nome)') + '</b>' + src +
+            '<small>' + escHtml(r.address || 'endereço não informado') + '</small>' +
+            (r.alias ? '<small>Nome fantasia: ' + escHtml(r.alias) + '</small>' : '') +
+            (extra ? '<small>' + escHtml(extra) + '</small>' : '') +
+            (r.warn ? '<small class="warn">△ ' + escHtml(r.warn) + '</small>' : '') +
+            (r.mapUrl ? '<small><a href="' + escHtml(r.mapUrl) + '" target="_blank" rel="noopener">ver no mapa ↗</a></small>' : '') +
+            '</div><button type="button" class="outline" data-tr-use="' + i + '">✓ Usar este resultado</button></div>';
     };
     const runWeb = async function() {
         const q = norm($('ucWebQ').value);
+        const l = webLoc();
         const box = $('ucWebRes'), msg = $('ucWebMsg');
-        setGoogleLink(q);
+        $('ucWebConfirm').hidden = true;
+        setGoogleLink();
         if (q.length < 3) { msg.className = 'crud-web-msg'; msg.textContent = 'Digite ao menos 3 caracteres (nome, endereço ou CNPJ).'; return; }
-        box.innerHTML = '<div class="crud-web-msg">Pesquisando na web…</div>';
+        box.innerHTML = '<div class="crud-web-msg">Pesquisando em ' + escHtml(locLabel(l)) + '…</div>';
         msg.className = 'crud-web-msg';
-        msg.textContent = 'Campos vazios no resultado não apagam o que já está preenchido no formulário.';
+        msg.textContent = 'Os dados do formulário só são substituídos depois que você confirmar o resultado escolhido.';
         $('ucWebGo').disabled = true;
         let out;
-        try { out = await unitWebSearch(q); } catch (e) { out = { results: [], notes: ['Falha na pesquisa: ' + e.message] }; }
+        try { out = await unitWebSearch(q, l); } catch (e) { out = { results: [], notes: ['Falha na pesquisa: ' + e.message] }; }
         $('ucWebGo').disabled = false;
         crudWebResults = out.results;
-        box.innerHTML = out.results.map(function(r, i) {
-            const src = r.source === 'google' ? '<span class="crud-src src-google">Google Maps</span>' : r.source === 'osm' ? '<span class="crud-src src-osm">OpenStreetMap</span>' : '<span class="crud-src src-cnpj">Receita Federal · CNPJ</span>';
-            const extra = [r.phone ? '☎ ' + r.phone : '', r.site ? '🔗 ' + r.site : '', r.cnpj ? 'CNPJ ' + r.cnpj : ''].filter(Boolean).join(' · ');
-            return '<div class="crud-res"><div><b>' + escHtml(r.name || '(sem nome)') + '</b>' + src +
-                '<small>' + escHtml(r.address || 'endereço não informado') + '</small>' +
-                (r.alias ? '<small>Nome fantasia: ' + escHtml(r.alias) + '</small>' : '') +
-                (extra ? '<small>' + escHtml(extra) + '</small>' : '') +
-                (r.warn ? '<small class="warn">△ ' + escHtml(r.warn) + '</small>' : '') +
-                (r.mapUrl ? '<small><a href="' + escHtml(r.mapUrl) + '" target="_blank" rel="noopener">ver no mapa ↗</a></small>' : '') +
-                '</div><button type="button" class="outline" data-tr-use="' + i + '">⇩ Transcrever</button></div>';
-        }).join('') || '<div class="crud-web-msg">Nenhum resultado encontrado. Tente outro termo (ex.: nome + cidade, endereço ou CNPJ) ou abra a pesquisa no Google.</div>';
+        box.innerHTML = out.results.map(resultHtml).join('') || '<div class="crud-web-msg">Nenhum resultado em ' + escHtml(locLabel(l)) + '. Tente outro termo (nome, endereço ou CNPJ), outra cidade, ou abra a pesquisa no Google.</div>';
         if (out.notes && out.notes.length) box.insertAdjacentHTML('beforeend', '<div class="crud-web-msg">' + out.notes.map(escHtml).join('<br>') + '</div>');
     };
     $('ucWebBtn').onclick = function() { if ($('ucWeb').hidden) openWeb(); else $('ucWebQ').focus(); };
     $('ucWebClose').onclick = function() { $('ucWeb').hidden = true; };
     $('ucWebGo').onclick = runWeb;
     $('ucWebQ').addEventListener('keydown', function(e) { if (e.key === 'Enter') { e.preventDefault(); runWeb(); } });
-    $('ucWebQ').addEventListener('input', function() { setGoogleLink(this.value); });
+    $('ucWebQ').addEventListener('input', setGoogleLink);
+    $('ucWebUF').onchange = function() { fillCities(this.value, ''); $('ucWebRes').innerHTML = ''; $('ucWebConfirm').hidden = true; };
+    $('ucWebCity').onchange = function() { setGoogleLink(); $('ucWebRes').innerHTML = ''; $('ucWebConfirm').hidden = true; };
+
+    /* Etapa de confirmação: mostra "atual × encontrado" e só substitui depois do OK do operador. */
+    let pending = null;
+    const FIELD_SETS = {
+        nome: [['ucNome', 'Nome', function(r) { return r.name; }]],
+        endereco: [
+            ['ucLog', 'Logradouro', function(r) { return r.parts.logradouro; }],
+            ['ucNum', 'Número', function(r) { return r.parts.numero; }],
+            ['ucBai', 'Bairro', function(r) { return r.parts.bairro; }],
+            ['ucCid', 'Cidade', function(r, l) { return r.parts.cidade || l.city; }],
+            ['ucUF', 'UF', function(r, l) { return r.parts.uf || l.uf; }],
+            ['ucCep', 'CEP', function(r) { return r.parts.cep ? formatCep(r.parts.cep) : ''; }]
+        ],
+        coord: [
+            ['ucLat', 'Latitude', function(r) { return validBrazilCoord(r.lat, r.lng) ? Number(r.lat).toFixed(6) : ''; }],
+            ['ucLng', 'Longitude', function(r) { return validBrazilCoord(r.lat, r.lng) ? Number(r.lng).toFixed(6) : ''; }]
+        ],
+        contato: [
+            ['ucTel', 'Telefone', function(r) { return r.phone; }],
+            ['ucSite', 'Site', function(r) { return r.site; }]
+        ],
+        cnpj: [['ucCnpj', 'CNPJ', function(r) { return r.cnpj; }]]
+    };
+    /* o que cada fonte informa (o que ela não informa é mantido; o que informa vazio é limpo) */
+    const PROVIDES = {
+        google: ['ucNome', 'ucLog', 'ucNum', 'ucBai', 'ucCid', 'ucUF', 'ucCep', 'ucLat', 'ucLng', 'ucTel', 'ucSite'],
+        osm: ['ucNome', 'ucLog', 'ucNum', 'ucBai', 'ucCid', 'ucUF', 'ucCep', 'ucLat', 'ucLng', 'ucTel', 'ucSite'],
+        cnpj: ['ucNome', 'ucLog', 'ucNum', 'ucBai', 'ucCid', 'ucUF', 'ucCep', 'ucTel', 'ucCnpj']
+    };
+    const showConfirm = function(r, l) {
+        const want = {};
+        document.querySelectorAll('#ucWeb [data-tr]').forEach(function(c) { want[c.dataset.tr] = c.checked; });
+        const prov = PROVIDES[r.source] || [];
+        const rows = [];
+        Object.keys(FIELD_SETS).forEach(function(k) {
+            if (!want[k]) return;
+            FIELD_SETS[k].forEach(function(f) {
+                const cur = norm($(f[0]).value);
+                if (prov.indexOf(f[0]) < 0) { rows.push({ id: f[0], label: f[1], cur: cur, keep: true }); return; }
+                rows.push({ id: f[0], label: f[1], cur: cur, val: norm(f[2](r, l)) });
+            });
+        });
+        /* endereço substituído sem coordenada nova: a coordenada antiga deixa de valer */
+        const addrChanges = rows.some(function(x) { return !x.keep && ['ucLog', 'ucNum', 'ucCid', 'ucUF', 'ucCep'].indexOf(x.id) >= 0 && x.val !== x.cur; });
+        const coordReplaced = rows.some(function(x) { return x.id === 'ucLat' && !x.keep; });
+        const clearCoord = addrChanges && !coordReplaced && (norm($('ucLat').value) || norm($('ucLng').value));
+        if (clearCoord) {
+            rows.push({ id: 'ucLat', label: 'Latitude', cur: norm($('ucLat').value), val: '', auto: true });
+            rows.push({ id: 'ucLng', label: 'Longitude', cur: norm($('ucLng').value), val: '', auto: true });
+        }
+        if (!rows.length) return alert('Marque ao menos um tipo de dado para transcrever.');
+        pending = { r: r, rows: rows.filter(function(x) { return !x.keep; }) };
+        const changes = pending.rows.filter(function(x) { return x.val !== x.cur; }).length;
+        const box = $('ucWebConfirm');
+        box.innerHTML = '<h5>Confirmar substituição · ' + escHtml(r.name || 'resultado') + '</h5>' +
+            '<small>Fonte: ' + (r.source === 'google' ? 'Google Maps' : r.source === 'osm' ? 'OpenStreetMap' : 'Receita Federal (CNPJ)') + ' · ' + escHtml(r.address || '') + '<br>Ao confirmar, os campos abaixo do formulário passam a ter os valores encontrados (valor em branco limpa o campo). Depois, confira e salve.</small>' +
+            '<table><thead><tr><th>Campo</th><th>Atual no formulário</th><th>Encontrado (novo valor)</th></tr></thead><tbody>' +
+            rows.map(function(x) {
+                if (x.keep) return '<tr class="keep"><td>' + x.label + '</td><td colspan="2">não informado por esta fonte · mantém “' + escHtml(x.cur || '—') + '”</td></tr>';
+                const same = x.val === x.cur;
+                return '<tr><td>' + x.label + '</td><td class="' + (same ? 'same' : 'old') + '">' + escHtml(x.cur || '—') + '</td><td class="' + (same ? 'same' : 'new') + '">' +
+                    (x.val ? escHtml(x.val) : '<em>' + (x.auto ? 'apagada · o endereço mudou (localize de novo em “Conferir no mapa”)' : '(em branco · o campo será limpo)') + '</em>') + (same ? ' · sem alteração' : '') + '</td></tr>';
+            }).join('') + '</tbody></table>' +
+            '<div class="crud-confirm-actions"><button type="button" class="outline" id="ucConfirmNo">Voltar aos resultados</button><button type="button" class="primary" id="ucConfirmYes"' + (changes ? '' : ' disabled') + '>✓ Confirmar e substituir (' + changes + ' campo' + (changes === 1 ? '' : 's') + ')</button></div>';
+        box.hidden = false;
+        $('ucWebRes').hidden = true;
+        box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        $('ucConfirmNo').onclick = function() { pending = null; box.hidden = true; $('ucWebRes').hidden = false; };
+        $('ucConfirmYes').onclick = applyConfirmed;
+    };
+    const applyConfirmed = function() {
+        if (!pending) return;
+        const r = pending.r;
+        const changed = [];
+        pending.rows.forEach(function(x) {
+            if (x.val === x.cur) return;
+            if (x.id === 'ucUF') { if (UF_LIST.indexOf(x.val) >= 0) $('ucUF').value = x.val; }
+            else $(x.id).value = x.val;
+            changed.push(x.id);
+        });
+        if (changed.indexOf('ucLat') >= 0 || changed.indexOf('ucLng') >= 0) {
+            const hasNew = norm($('ucLat').value) && norm($('ucLng').value);
+            fonte = hasNew ? (r.source === 'google' ? 'Google' : 'OpenStreetMap') : '';
+            $('ucLocateInfo').textContent = hasNew ? 'Coordenada substituída pela do ' + (r.source === 'google' ? 'Google Maps' : 'OpenStreetMap') + '.' : 'Sem coordenada: use “Conferir no mapa” ou a aplicação localiza pelo endereço na primeira rota.';
+        }
+        preview();
+        checkDup();
+        flash(changed);
+        pending = null;
+        $('ucWebConfirm').hidden = true;
+        $('ucWebRes').hidden = false;
+        $('ucWebRes').innerHTML = '';
+        $('ucWeb').hidden = true;
+        showToast('✓ ' + changed.length + ' campo(s) substituído(s) pelos dados de “' + (r.name || 'resultado') + '”. Confira o formulário e clique em ' + (isNew ? '“Cadastrar unidade”.' : '“Salvar alterações”.'));
+        $('ucNome').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
     $('ucWebRes').onclick = async function(e) {
         const b = e.target.closest('[data-tr-use]');
         if (!b) return;
         let r = crudWebResults[Number(b.dataset.trUse)];
         if (!r) return;
-        const want = {};
-        document.querySelectorAll('#ucWeb [data-tr]').forEach(function(c) { want[c.dataset.tr] = c.checked; });
-        if (!Object.keys(want).some(function(k) { return want[k]; })) return alert('Marque ao menos um tipo de dado para transcrever.');
+        const l = webLoc();
         b.disabled = true;
         b.textContent = '… buscando detalhes';
-        if (r.placeId && !r.detailed) r = await enrichGooglePlace(r);
+        if (r.placeId && !r.detailed) {
+            r = await enrichGooglePlace(r);
+            crudWebResults[Number(b.dataset.trUse)] = r;
+        }
         b.disabled = false;
-        b.textContent = '⇩ Transcrever';
-        const changed = [];
-        const set = function(idx, val) { if (norm(val)) { $(idx).value = norm(val); changed.push(idx); } };
-        if (want.nome) set('ucNome', r.name);
-        if (want.endereco && r.parts) {
-            set('ucLog', r.parts.logradouro);
-            set('ucNum', r.parts.numero);
-            set('ucBai', r.parts.bairro);
-            set('ucCid', r.parts.cidade);
-            if (r.parts.uf && UF_LIST.indexOf(r.parts.uf) >= 0) { $('ucUF').value = r.parts.uf; changed.push('ucUF'); }
-            if (norm(r.parts.cep)) { $('ucCep').value = formatCep(r.parts.cep); changed.push('ucCep'); }
-            /* endereço transcrito: a coordenada antiga deixa de valer, salvo se vier outra a seguir */
-            if (changed.some(function(x) { return ['ucLog', 'ucNum', 'ucCid', 'ucCep'].indexOf(x) >= 0; }) && fonte !== 'Manual') {
-                $('ucLat').value = '';
-                $('ucLng').value = '';
-                fonte = '';
-            }
-        }
-        if (want.coord && validBrazilCoord(r.lat, r.lng)) {
-            $('ucLat').value = Number(r.lat).toFixed(6);
-            $('ucLng').value = Number(r.lng).toFixed(6);
-            fonte = r.source === 'google' ? 'Google' : 'OpenStreetMap';
-            changed.push('ucLat', 'ucLng');
-            $('ucLocateInfo').textContent = 'Coordenada transcrita do ' + (r.source === 'google' ? 'Google Maps' : 'OpenStreetMap') + '.';
-        }
-        if (want.contato) { set('ucTel', r.phone); set('ucSite', r.site); }
-        if (want.cnpj && r.cnpj) set('ucCnpj', r.cnpj);
-        preview();
-        checkDup();
-        flash(changed);
-        const msg = $('ucWebMsg');
-        msg.className = changed.length ? 'crud-web-msg ok' : 'crud-web-msg';
-        msg.textContent = changed.length ? '✓ ' + changed.length + ' campo(s) transcrito(s) de “' + (r.name || 'resultado') + '”. Confira o formulário e clique em ' + (isNew ? '“Cadastrar unidade”' : '“Salvar alterações”') + '.' : 'Este resultado não tem dados para os itens marcados.';
+        b.textContent = '✓ Usar este resultado';
+        if (!resultInLocality(r, l)) return alert('Os detalhes deste resultado indicam outra localidade (' + [r.parts && r.parts.cidade, r.parts && r.parts.uf].filter(Boolean).join(' - ') + '), fora de ' + locLabel(l) + '. Escolha outro resultado ou ajuste a UF/cidade.');
+        showConfirm(r, l);
     };
 
     /* ---------- inativar / reativar (sem exclusão) ---------- */
@@ -5403,7 +5533,7 @@ function searchGooglePlaces(q) {
                     return resolve({ results: [], note: zero ? '' : 'Google Maps (Places) não respondeu: ' + status + '.' });
                 }
                 resolve({
-                    results: (results || []).slice(0, 6).map(function(p) {
+                    results: (results || []).slice(0, 10).map(function(p) {
                         const loc = p.geometry && p.geometry.location;
                         const lat = loc ? loc.lat() : null, lng = loc ? loc.lng() : null;
                         return {
@@ -5468,7 +5598,7 @@ function enrichGooglePlace(r) {
 }
 
 async function searchOpenStreetMap(q) {
-    const url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&extratags=1&limit=6&countrycodes=br&accept-language=pt-BR&q=' + encodeURIComponent(q);
+    const url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&extratags=1&limit=10&countrycodes=br&accept-language=pt-BR&q=' + encodeURIComponent(q);
     const list = await fetchJSONTimeout(url, 9000);
     if (!Array.isArray(list)) return { results: [], note: 'OpenStreetMap não respondeu agora.' };
     return {
@@ -5499,31 +5629,66 @@ async function searchOpenStreetMap(q) {
     };
 }
 
-async function unitWebSearch(q) {
+const UF_FULL = { AC: 'Acre', AL: 'Alagoas', AP: 'Amapá', AM: 'Amazonas', BA: 'Bahia', CE: 'Ceará', DF: 'Distrito Federal', ES: 'Espírito Santo', GO: 'Goiás', MA: 'Maranhão', MT: 'Mato Grosso', MS: 'Mato Grosso do Sul', MG: 'Minas Gerais', PA: 'Pará', PB: 'Paraíba', PR: 'Paraná', PE: 'Pernambuco', PI: 'Piauí', RJ: 'Rio de Janeiro', RN: 'Rio Grande do Norte', RS: 'Rio Grande do Sul', RO: 'Rondônia', RR: 'Roraima', SC: 'Santa Catarina', SP: 'São Paulo', SE: 'Sergipe', TO: 'Tocantins' };
+const ibgeCityCache = {};
+async function ibgeCities(uf) {
+    if (ibgeCityCache[uf]) return ibgeCityCache[uf];
+    const j = await fetchJSONTimeout('https://servicodados.ibge.gov.br/api/v1/localidades/estados/' + uf + '/municipios?orderBy=nome', 9000);
+    const names = Array.isArray(j) ? j.map(function(x) { return norm(x.nome); }).filter(Boolean) : [];
+    if (names.length) ibgeCityCache[uf] = names;
+    return names;
+}
+
+/* Resultado dentro da UF/cidade escolhida? Sem UF identificável, confere pelo texto do endereço. */
+function resultInLocality(r, loc) {
+    if (!loc || !loc.uf) return true;
+    const p = r.parts || {};
+    const addr = crudFold(r.address);
+    const uf = normalizeUF(p.uf);
+    if (uf && uf !== loc.uf) return false;
+    if (!uf && !(addr.includes(crudFold(UF_FULL[loc.uf])) || new RegExp('\\b' + loc.uf.toLowerCase() + '\\b').test(addr))) return false;
+    if (!loc.city) return true;
+    const c = crudFold(loc.city);
+    if (norm(p.cidade)) return crudFold(p.cidade) === c;
+    return addr.includes(c);
+}
+
+async function unitWebSearch(q, loc) {
+    loc = loc || {};
     const notes = [];
     let results = [];
     let textQuery = q;
+    const where = [loc.city, UF_FULL[loc.uf] || loc.uf, 'Brasil'].filter(Boolean).join(', ');
     const digits = q.replace(/\D/g, '');
     if (digits.length === 14 && q.replace(/[\d.\-\/\s]/g, '') === '') {
         const c = await searchCnpj(digits);
-        if (c) {
+        if (c && resultInLocality(c, loc)) {
             results.push(c);
             /* com a razão social/nome fantasia, procura também a localização no mapa */
-            textQuery = [c.alias || c.name, c.parts.cidade, c.parts.uf].filter(Boolean).join(', ');
+            textQuery = c.alias || c.name;
+        } else if (c) {
+            notes.push('O CNPJ ' + c.cnpj + ' está registrado em ' + [c.parts.cidade, c.parts.uf].filter(Boolean).join(' - ') + ', fora da localidade escolhida: ajuste a UF/cidade para usá-lo.');
+            textQuery = '';
         } else {
             notes.push('CNPJ não encontrado na BrasilAPI (Receita Federal) ou serviço indisponível.');
             textQuery = '';
         }
     }
     if (textQuery) {
+        const full = textQuery + ', ' + where;
         const both = await Promise.all([
-            withTimeout(searchGooglePlaces(textQuery), 12000, { results: [], note: 'Google Maps demorou para responder.' }),
-            withTimeout(searchOpenStreetMap(textQuery), 12000, { results: [], note: 'OpenStreetMap demorou para responder.' })
+            withTimeout(searchGooglePlaces(full), 12000, { results: [], note: 'Google Maps demorou para responder.' }),
+            withTimeout(searchOpenStreetMap(full), 12000, { results: [], note: 'OpenStreetMap demorou para responder.' })
         ]);
+        let dropped = 0;
         both.forEach(function(b) {
-            results = results.concat(b.results || []);
+            (b.results || []).forEach(function(r) {
+                if (resultInLocality(r, loc)) results.push(r);
+                else dropped++;
+            });
             if (b.note) notes.push(b.note);
         });
+        if (dropped) notes.push(dropped + ' resultado(s) de outras localidades descartado(s).');
     }
     return { results: results, notes: notes };
 }
