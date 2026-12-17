@@ -2118,6 +2118,14 @@ svg.route {
     color: #9fe5cf
 }
 
+.hist-progress { padding: 12px 20px; margin-bottom: 10px; font-size: 12px }
+.hist-bar { height: 6px; margin-top: 8px; border-radius: 3px; background: var(--line); overflow: hidden }
+.hist-bar i { display: block; height: 100%; background: #0d806d; transition: width .4s }
+.historyrow.unsaved { box-shadow: inset 4px 0 #d9822b }
+.historyrow.unsaved .avatar { background: #d9822b; color: #fff }
+.hist-alert { padding: 11px 20px; font-size: 12px; font-weight: 600; background: #fdebdc; color: #8a4310; border-bottom: 1px solid var(--line) }
+.dark .hist-alert { background: #4a2a16; color: #f0b48a }
+
 .history-empty {
     padding: 34px;
     text-align: center;
@@ -4229,12 +4237,82 @@ function updateLocalItem(id, patch) {
     setLocalHistory(list);
 }
 
-async function loadRemoteHistory() {
-    const data = await sheetsCall('listarRotas', {}, { timeout: 45000 });
-    remoteHistory = (data.rotas || []).map(itemFromSheet);
-    remoteHistoryLoaded = true;
-    getHistory().forEach(function(x) { ensureHistoryFilterShows(String(x.meta && x.meta.date || '')); });
-    refreshHistoryViews();
+let excludedSheetIds = new Set();   /* rotas marcadas como "Excluída" na planilha */
+let remoteLoadStartedAt = 0, remoteLoadedAt = 0, remoteLoadPromise = null;
+let historyLoadError = '', historyClock = null, historyBusy = 0;
+
+/* Contador na tela do Histórico. O Apps Script responde de uma só vez, então o
+   percentual é uma estimativa pelo tempo: sobe até 95% e só chega a 100% com os dados. */
+function paintHistoryProgress(pct, text) {
+    let box = $('historyProgress');
+    if (!box) {
+        box = document.createElement('div');
+        box.id = 'historyProgress';
+        box.className = 'card hist-progress';
+        box.innerHTML = '<div role="status"></div><div class="hist-bar"><i></i></div>';
+        $('historyList').before(box);
+    }
+    box.firstChild.textContent = text;
+    box.querySelector('i').style.width = pct + '%';
+}
+
+function startHistoryProgress() {
+    if (historyBusy++) return;
+    const t0 = Date.now(), btn = $('refreshHistoryBtn');
+    const tick = function() {
+        const sec = Math.floor((Date.now() - t0) / 1000);
+        const pct = Math.round(95 * (1 - Math.exp(-sec / 8)));
+        btn.disabled = true;
+        btn.textContent = '↻ Atualizando… ' + pct + '%';
+        paintHistoryProgress(pct, 'Carregando rotas da planilha… ' + pct + '% (estimado) · ' + sec + ' s' + (sec >= 20 ? ' · o Google Sheets está demorando mais que o normal' : ''));
+    };
+    tick();
+    historyClock = setInterval(tick, 500);
+}
+
+function endHistoryProgress() {
+    if (--historyBusy) return;
+    clearInterval(historyClock);
+    const btn = $('refreshHistoryBtn');
+    btn.disabled = false;
+    btn.textContent = '↻ Atualizar';
+    if (historyLoadError) { $('historyProgress')?.remove(); return; }
+    paintHistoryProgress(100, 'Dados da planilha carregados · 100%');
+    setTimeout(function() { if (!historyBusy) $('historyProgress')?.remove(); }, 1500);
+}
+
+function loadRemoteHistory() {
+    if (remoteLoadPromise) return remoteLoadPromise;
+    remoteLoadPromise = (async function() {
+        const startedAt = Date.now();
+        startHistoryProgress();
+        try {
+            const data = await sheetsCall('listarRotas', { incluirExcluidas: true }, { timeout: 45000 });
+            const isExcluded = function(r) { return key(r.status) === key('Excluída'); };
+            const rows = data.rotas || [];
+            excludedSheetIds = new Set(rows.filter(isExcluded).map(function(r) { return String(r.id); }));
+            remoteHistory = rows.filter(function(r) { return !isExcluded(r); }).map(itemFromSheet);
+            remoteHistoryLoaded = true;
+            remoteLoadStartedAt = startedAt;
+            remoteLoadedAt = Date.now();
+            historyLoadError = '';
+            /* rota antiga deste navegador que já está na planilha: vincula, para não alarmar à toa */
+            getLocalHistory().forEach(function(x) {
+                if (x.sheetId || x.replaceId || x.sync === 'pendente') return;
+                const twin = remoteHistory.find(function(r) { return routeTwinKey(r) === routeTwinKey(x); });
+                if (twin) updateLocalItem(x.id, { sheetId: twin.sheetId, sync: 'ok', syncError: '' });
+            });
+            getHistory(true).forEach(function(x) { ensureHistoryFilterShows(String(x.meta && x.meta.date || '')); });
+        } catch (e) {
+            historyLoadError = e.message;
+            throw e;
+        } finally {
+            remoteLoadPromise = null;
+            endHistoryProgress();
+            refreshHistoryViews();
+        }
+    })();
+    return remoteLoadPromise;
 }
 
 function refreshHistoryViews() {
@@ -4261,7 +4339,7 @@ async function pushRouteToSheets(item) {
         }
         /* 60 s: um pouco acima do limite da função /api/rotas (55 s), para receber a resposta dela em vez de desistir antes. */
         const res = await sheetsCall('salvarRota', routeToSheetPayload(item), { timeout: 60000 });
-        updateLocalItem(item.id, { sheetId: res.id, sync: 'ok', syncError: '', replaceId: '' });
+        updateLocalItem(item.id, { sheetId: res.id, sync: 'ok', syncError: '', replaceId: '', syncedAt: Date.now() });
         if (remoteHistoryLoaded) {
             remoteHistory = remoteHistory.filter(function(x) { return x.sheetId !== res.id; });
             remoteHistory.unshift(Object.assign({}, item, { id: res.id, sheetId: res.id, sync: 'ok', replaceId: '', edits: item.replaceId ? 1 : 0 }));
@@ -8010,19 +8088,39 @@ async function saveHistory(replaceInfo, onStep) {
     return { ok: true, synced: r.ok, id: r.id, localId: item.id, error: r.error };
 }
 
-function getHistory() {
+/* Cópia local que consta como enviada, mas não veio na última leitura da planilha. */
+function isMissingInSheet(item) {
+    const id = String(item.sheetId || '');
+    return !!id && remoteHistoryLoaded && !excludedSheetIds.has(id) &&
+        !(item.syncedAt >= remoteLoadStartedAt) &&
+        !remoteHistory.some(function(r) { return String(r.sheetId) === id; });
+}
+
+/* includeMissing: usado na tela do Histórico; métricas e exportação não contam essas cópias. */
+function getHistory(includeMissing) {
     /* Rotas da planilha + rotas que só existem neste navegador (pendentes).
        Sem conexão com o Google Sheets, usa a cópia local completa. */
     const local = getLocalHistory();
     const pend = local.filter(function(x) { return !x.sheetId; });
     const replaced = new Set(pend.map(function(x) { return x.replaceId; }).filter(Boolean));
-    const list = remoteHistoryLoaded ? pend.concat(remoteHistory.filter(function(r) { return !replaced.has(r.sheetId); })) : local;
+    /* enviadas durante uma atualização em andamento: a resposta pode não trazê-las ainda */
+    const extra = local.filter(function(x) {
+        if (!x.sheetId || replaced.has(x.sheetId) || excludedSheetIds.has(String(x.sheetId))) return false;
+        if (remoteHistory.some(function(r) { return r.sheetId === x.sheetId; })) return false;
+        return x.syncedAt >= remoteLoadStartedAt || (includeMissing === true && isMissingInSheet(x));
+    });
+    const list = remoteHistoryLoaded ? pend.concat(extra, remoteHistory.filter(function(r) { return !replaced.has(r.sheetId); })) : local;
     return list.slice().sort(function(a, b) {
         return String(b.meta && b.meta.date || '').localeCompare(String(a.meta && a.meta.date || '')) || String(b.id).localeCompare(String(a.id));
     });
 }
 
+/* true = o registro pode não estar salvo na planilha */
+function isUnsaved(item) { return !item.sheetId || isMissingInSheet(item); }
+
 function historySyncTag(item) {
+    if (isMissingInSheet(item)) return '<span class="tag tag-warn" title="Enviada como ' + escHtml(item.sheetId) + ', mas não encontrada na última leitura da planilha">Não está na planilha</span>';
+    if (item.sheetId && !remoteHistoryLoaded) return '<span class="tag tag-local" title="Cópia deste navegador; a planilha ainda não foi lida">Não conferida</span>';
     if (item.sheetId) return '<span class="tag" title="Gravada na planilha · ' + escHtml(item.sheetId) + '">Google Sheets</span>';
     if (item.sync === 'pendente') return '<span class="tag tag-warn" title="' + escHtml(item.syncError || 'Aguardando conexão com o Google Sheets') + '">' + (item.replaceId ? 'Edição pendente' : 'Envio pendente') + '</span>';
     return '<span class="tag tag-local" title="Rota salva antes da integração com o Google Sheets">Só neste navegador</span>';
@@ -8031,15 +8129,21 @@ function historySyncTag(item) {
 function renderHistory() {
     const from = $('historyFrom')?.value || '',
         to = $('historyTo')?.value || '';
-    const all = getHistory();
+    const all = getHistory(true);
     const list = all.filter(function(item) {
         const date = String(item.meta.date || '');
         return (!from || date >= from) && (!to || date <= to);
     });
     $('historyList').innerHTML = list.length ? list.map(function(item) {
-        const sendBtn = !item.sheetId && sheetsState.online ? `<button data-history="sync" data-id="${escHtml(item.id)}" title="Gravar esta rota no Google Sheets">Enviar</button>` : '';
-        return `<div class="historyrow"><div class="avatar" style="width:25px;height:25px">${item.sheetId ? '✓' : '!'}</div><div><b>${escHtml(item.meta.driver)}</b><span>${escHtml(item.meta.date)} · ${escHtml(item.meta.base)}${item.sheetId ? ' · ' + escHtml(item.sheetId) : (item.replaceId ? ' · ' + escHtml(item.replaceId) : '')}${item.edits ? ' · editada' : ''}${isEditingItem(item) ? ' · <b class="editing-mark">em edição</b>' : ''}</span></div>${historySyncTag(item)}<span class="muted history-stops">${item.meta.stops} paradas · ${Number(item.meta.km).toFixed(1)} km</span><div class="history-actions">${sendBtn}<button data-history="reopen" data-id="${escHtml(item.id)}">Abrir</button><button data-history="pdf" data-id="${escHtml(item.id)}">PDF</button><button data-history="xlsx" data-id="${escHtml(item.id)}">Excel</button><button data-history="delete" data-id="${escHtml(item.id)}" class="danger">Excluir</button></div></div>`
+        const sendBtn = isUnsaved(item) && sheetsState.online ? `<button data-history="sync" data-id="${escHtml(item.id)}" title="Gravar esta rota no Google Sheets">Enviar</button>` : '';
+        return `<div class="historyrow${isUnsaved(item) ? ' unsaved' : ''}"><div class="avatar" style="width:25px;height:25px">${isUnsaved(item) ? '!' : '✓'}</div><div><b>${escHtml(item.meta.driver)}</b><span>${escHtml(item.meta.date)} · ${escHtml(item.meta.base)}${item.sheetId ? ' · ' + escHtml(item.sheetId) : (item.replaceId ? ' · ' + escHtml(item.replaceId) : '')}${item.edits ? ' · editada' : ''}${isEditingItem(item) ? ' · <b class="editing-mark">em edição</b>' : ''}</span></div>${historySyncTag(item)}<span class="muted history-stops">${item.meta.stops} paradas · ${Number(item.meta.km).toFixed(1)} km</span><div class="history-actions">${sendBtn}<button data-history="reopen" data-id="${escHtml(item.id)}">Abrir</button><button data-history="pdf" data-id="${escHtml(item.id)}">PDF</button><button data-history="xlsx" data-id="${escHtml(item.id)}">Excel</button><button data-history="delete" data-id="${escHtml(item.id)}" class="danger">Excluir</button></div></div>`
     }).join('') : (all.length ? '<div class="history-empty">Nenhuma rota salva no período selecionado. Ajuste as datas “De” e “Até” para ampliar a busca.</div>' : '<div class="history-empty">Nenhuma rota calculada ainda. Calcule uma rota para que ela apareça aqui.</div>');
+    const unsaved = list.filter(isUnsaved).length;
+    const checked = remoteLoadedAt ? new Date(remoteLoadedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '';
+    let alerts = '';
+    if (historyLoadError) alerts += '<div class="hist-alert">Não foi possível ler a planilha (' + escHtml(historyLoadError) + '). ' + (checked ? 'A lista mostra a leitura das ' + checked + '.' : 'A lista mostra só o que está neste navegador.') + ' Clique em Atualizar para tentar de novo.</div>';
+    if (unsaved) alerts += '<div class="hist-alert">' + unsaved + (unsaved === 1 ? ' registro pode não estar salvo' : ' registros podem não estar salvos') + ' no Google Sheets (marcado com “!”).</div>';
+    $('historyList').insertAdjacentHTML('afterbegin', alerts);
     updateHistoryNotice();
 }
 
@@ -8112,7 +8216,7 @@ function reopenHistory(item) {
 async function handleHistory(e) {
     const b = e.target.closest('[data-history]');
     if (!b) return;
-    const item = getHistory().find(function(x) {
+    const item = getHistory(true).find(function(x) {
         return String(x.id) === String(b.dataset.id);
     });
     if (!item) return;
@@ -8120,6 +8224,11 @@ async function handleHistory(e) {
     if (b.dataset.history === 'pdf') printHistory(item);
     if (b.dataset.history === 'xlsx') exportExcel(item);
     if (b.dataset.history === 'sync') {
+        if (isMissingInSheet(item)) {
+            if (!confirm('A rota ' + item.sheetId + ' não foi encontrada na planilha (pode ter sido removida de propósito). Enviar novamente como um novo registro?')) return;
+            Object.assign(item, { sheetId: '', replaceId: '', sync: 'pendente' });
+            updateLocalItem(item.id, { sheetId: '', replaceId: '', sync: 'pendente' });
+        }
         b.disabled = true;
         b.textContent = 'Enviando…';
         const r = await pushRouteToSheets(item);
@@ -8127,9 +8236,10 @@ async function handleHistory(e) {
         alert(r.ok ? (r.linked ? 'Esta rota já estava na planilha (' + r.id + '); o registro foi vinculado.' : 'Rota enviada ao Google Sheets (' + r.id + ').') : 'Não foi possível enviar: ' + r.error);
     }
     if (b.dataset.history === 'delete') {
-        const msg = item.sheetId ? 'Excluir a rota ' + item.sheetId + '? Ela deixa de aparecer para todos os usuários (na planilha fica registrada como "Excluída").' : 'Excluir esta rota guardada neste navegador? Esta ação não pode ser desfeita.';
+        const onSheet = !!item.sheetId && !isMissingInSheet(item);
+        const msg = onSheet ? 'Excluir a rota ' + item.sheetId + '? Ela deixa de aparecer para todos os usuários (na planilha fica registrada como "Excluída").' : 'Excluir esta rota guardada neste navegador? Esta ação não pode ser desfeita.';
         if (!confirm(msg)) return;
-        if (item.sheetId) {
+        if (onSheet) {
             try {
                 await sheetsCall('excluirRota', { id: item.sheetId });
             } catch (err) {
@@ -9169,14 +9279,17 @@ setRouteNeedsRecalc(routeNeedsRecalc);
 if (route) renderResult();
 initGoogleMapsIfConfigured();
 $('refreshHistoryBtn').onclick = async function() {
-    this.disabled = true;
+    startHistoryProgress();
     try {
         if (!sheetsState.online) await initSheets();
         else await loadRemoteHistory();
+        if (!sheetsState.online) historyLoadError = sheetsState.erro || 'Google Sheets indisponível';
     } catch (e) {
-        alert('Não foi possível atualizar o histórico: ' + e.message);
+        /* o motivo aparece no alerta acima da lista */
+    } finally {
+        endHistoryProgress();
+        renderHistory();
     }
-    this.disabled = false;
 };
 $('syncPendingBtn').onclick = async function() {
     this.disabled = true;
