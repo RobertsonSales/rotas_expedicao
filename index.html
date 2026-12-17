@@ -3407,6 +3407,21 @@ body.landing-lock {
 .addr-preview { background: var(--mint); border-color: transparent }
 #mapLegendNote { max-width: 60%; text-align: right; line-height: 1.35 }
 
+/* v12 · indicador de rota salva / rascunho */
+.save-status { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 99px; font: 700 10px 'DM Sans', system-ui, sans-serif; letter-spacing: .01em; white-space: nowrap; border: 1px solid transparent; vertical-align: middle }
+.save-status:empty { display: none }
+.save-status i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none }
+.save-status.is-draft { background: #fff4dc; border-color: #efd48c; color: #8a6200 }
+.save-status.is-draft i { animation: saveDraftPulse 1.6s ease-in-out infinite }
+.save-status.is-saved { background: #e3f6ee; border-color: #a9dfca; color: #0a6f5e }
+.save-status.is-saved i { display: none }
+.save-status.is-pending { background: #eaf0fb; border-color: #b8c9ec; color: #2a4f9a }
+.dark .save-status.is-draft { background: #3a3220; border-color: #6b5a24; color: #f3d77a }
+.dark .save-status.is-saved { background: #123a31; border-color: #1f6a58; color: #7ee3c4 }
+.dark .save-status.is-pending { background: #1b2a47; border-color: #34508a; color: #a9c2f5 }
+.map-status-row { margin-top: 5px; min-height: 0 }
+.resulthead .save-status { margin-left: 8px; font-size: 9px }
+@keyframes saveDraftPulse { 0%, 100% { opacity: 1 } 50% { opacity: .35 } }
 /* v4 · edição de rota salva */
 .edit-banner { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 16px; padding: 11px 12px; border: 1px solid #efd48c; border-radius: 10px; background: #fff7e0; color: #7a5b00 }
 .edit-banner[hidden] { display: none }
@@ -3662,7 +3677,7 @@ body.landing-lock {
 <section id="planPage"><section class="hero"><div><div class="eyebrow" style="color:#71d8bc">✦ Uso da API oficial do Google Maps</div><h2>Previsibilidade de rotas em poucos cliques<br><em>Monitore o trajeto dos condutores</em></h3><p>Você pode salvar as rotas diariamente, ganhando assim uma importante ferramenta de rastreabilidade histórica. </p></div><div class="hero-art"><div class="orbit o1"></div><div class="orbit o2"></div><div class="route-line"></div><div class="node n1">⌖</div><div class="node n2">⌖</div><div class="node n3">⌖</div></div></section>
 <section class="summary"><div class="card"><div class="ico">▣</div><div><span>Unidades no planejamento</span><b id="sumStops">5<small> / 8</small></b></div></div><div class="card"><div class="ico">◷</div><div><span>Tempo de trânsito estimado</span><b id="sumTravel">—</b></div><span class="trend" id="sumTravelSub">aguardando rota</span></div><div class="card"><div class="ico">◔</div><div><span>Urgências críticas</span><b id="sumCritical">4</b></div><span class="trend" id="sumCriticalSub">2 super · 2 alta</span></div><div class="card"><div class="ico">♙</div><div><span>Condutor responsável</span><b style="font-size:14px" id="sumDriver">Reginaldo Braga</b></div><span class="trend">dia 28</span></div></section>
 <div class="grid"><section><div class="section"><div><div class="over">01 · Configuração</div><h3>Monte a rota</h3></div><button class="link" id="clearBtn">Limpar seleção ×</button></div><div class="card form"><div class="edit-banner" id="editBanner" hidden><div class="edit-txt"><b>✎ Editando rota salva</b><span id="editLabel"></span><small>Salvar substitui esta rota no Google Sheets, mantendo o mesmo código.</small></div><div class="edit-actions"><button type="button" class="outline" id="editSaveNewBtn" title="Mantém a rota original e grava esta como uma nova rota">Salvar como nova</button><button type="button" class="link" id="editExitBtn" title="Encerra a edição; a rota na tela continua, e o próximo salvamento cria uma rota nova">Sair da edição</button></div></div><label>Condutor<select id="driver"><option>Reginaldo Braga</option><option>Marcelo Medeiros</option><option>Vendedor</option><option>Técnico</option><option>Coletor da cliente</option><option>Transportadora</option></select><input id="driverName" type="text" value="Reginaldo Braga" placeholder="Nome utilizado nos documentos" style="margin-top:7px"></label><div class="two"><label>Data da operação<input id="date" type="date" value=""></label><label>Saída prevista<input id="departure" type="time" value="08:00"></label></div><label>Base de partida<select id="baseSelect"></select></label><div class="base-tools"><button type="button" class="link" id="baseNewBtn" title="Cadastrar uma nova base de partida no Google Sheets">＋ Nova base</button><button type="button" class="link" id="baseEditBtn" title="Editar a base selecionada no Google Sheets">✎ Editar base</button></div><div class="base"><div class="base-icon">⌖</div><div><b id="baseName"></b><small id="baseAddr"></small></div><span class="ok">✓</span></div><div class="divider"></div><div class="labelrow"><label>Paradas da rota <span id="selectedLabel">5 selecionadas</span></label><button id="addPoint">＋ Adicionar ponto</button></div><div class="selected" id="selectedList"></div><div class="options"><label class="switchline"><input id="returnBase" type="checkbox" checked><span class="switch"></span>Retornar à base ao final</label><label>Trânsito<select id="traffic"><option value="estimated">Estimado por faixa horária</option><option value="off">Sem ajuste de trânsito</option></select></label></div><button class="primary" id="calcBtn" title="Calcular a melhor rota com a seleção atual">⌁ Calcular melhor rota <span id="calcBtnIcon">↑</span></button><div class="recalc-notice" id="recalcNotice">⚠ A seleção ou configuração mudou. Recalcule a rota antes de salvá-la ou exportá-la.</div><div class="foot">✓ O cálculo considera distância, janela de saída, a permanência definida para cada unidade e a urgência.</div></div></section>
-<section><div class="section"><div><div class="over">02 · Visualização</div><h3 id="mapTitle">Mapa operacional</h3></div><div class="map-actions"><button class="outline" id="driverRoutesBtn" title="Ver todas as rotas deste condutor no formato do roteiro PDF">▤ Rotas do condutor</button><button class="outline" id="gmapsOpenBtn" title="Abrir a rota selecionada e otimizada no Google Maps, em uma nova aba">🗺 Google Maps</button><button class="outline" id="saveRouteBtn">▣ Salvar Rota</button><button class="outline" id="recalcBtn">↻ Recalcular</button></div></div><div class="card map"><div class="mapcanvas" id="mapCanvas"><div id="fallbackMap" class="fallback-map"><div class="road r1"></div><div class="road r2"></div><div class="road r3"></div><span class="maplabel l1">ZONA NORTE</span><span class="maplabel l2">CENTRO EXPANDIDO</span><span class="maplabel l3">ZONA SUL</span><svg class="route" id="routeSvg" viewBox="0 0 100 100" preserveAspectRatio="none"></svg></div><div id="gmap" class="gmap-container" style="display:none"></div><div class="zoom-controls" id="mapZoomCtrls" aria-label="Controles de zoom do mapa do painel" data-target="panel"><button class="zoom-btn" data-zoom="in" title="Aumentar zoom">＋</button><button class="zoom-btn" data-zoom="out" title="Diminuir zoom">－</button><button class="zoom-btn" data-zoom="reset" title="Ajustar à área">⌖</button></div><div class="float"><i id="gmapsDot" class="gdot off"></i><span id="gmapsLabel">Google Maps não configurado</span><br><small id="mapSub">pré-visualização da seleção</small></div></div><div class="legend"><span><i class="dot db"></i>Base</span><span><i class="dot dg"></i>Rota planejada</span><span><i class="dot do"></i>Urgência</span><small id="mapLegendNote">⌁ Rota real via Google Maps (ou estimativa local por distância e horário, sem chave)</small></div></div><div class="card result" id="result"><div class="empty"><div class="circle">⌁</div><h3>A rota aparecerá aqui</h3><p>Selecione as unidades, defina a urgência e clique em <b>Calcular melhor rota</b>.</p></div></div></section></div>
+<section><div class="section"><div><div class="over">02 · Visualização</div><h3 id="mapTitle">Mapa operacional</h3><div class="map-status-row"><span class="save-status" id="saveStatus" role="status" aria-live="polite"></span></div></div><div class="map-actions"><button class="outline" id="driverRoutesBtn" title="Ver todas as rotas deste condutor no formato do roteiro PDF">▤ Rotas do condutor</button><button class="outline" id="gmapsOpenBtn" title="Abrir a rota selecionada e otimizada no Google Maps, em uma nova aba">🗺 Google Maps</button><button class="outline" id="saveRouteBtn">▣ Salvar Rota</button><button class="outline" id="recalcBtn">↻ Recalcular</button></div></div><div class="card map"><div class="mapcanvas" id="mapCanvas"><div id="fallbackMap" class="fallback-map"><div class="road r1"></div><div class="road r2"></div><div class="road r3"></div><span class="maplabel l1">ZONA NORTE</span><span class="maplabel l2">CENTRO EXPANDIDO</span><span class="maplabel l3">ZONA SUL</span><svg class="route" id="routeSvg" viewBox="0 0 100 100" preserveAspectRatio="none"></svg></div><div id="gmap" class="gmap-container" style="display:none"></div><div class="zoom-controls" id="mapZoomCtrls" aria-label="Controles de zoom do mapa do painel" data-target="panel"><button class="zoom-btn" data-zoom="in" title="Aumentar zoom">＋</button><button class="zoom-btn" data-zoom="out" title="Diminuir zoom">－</button><button class="zoom-btn" data-zoom="reset" title="Ajustar à área">⌖</button></div><div class="float"><i id="gmapsDot" class="gdot off"></i><span id="gmapsLabel">Google Maps não configurado</span><br><small id="mapSub">pré-visualização da seleção</small></div></div><div class="legend"><span><i class="dot db"></i>Base</span><span><i class="dot dg"></i>Rota planejada</span><span><i class="dot do"></i>Urgência</span><small id="mapLegendNote">⌁ Rota real via Google Maps (ou estimativa local por distância e horário, sem chave)</small></div></div><div class="card result" id="result"><div class="empty"><div class="circle">⌁</div><h3>A rota aparecerá aqui</h3><p>Selecione as unidades, defina a urgência e clique em <b>Calcular melhor rota</b>.</p></div></div></section></div>
 <section class="units" id="unitsSection"><div class="section"><div><div class="over">03 · Unidades disponíveis</div><h3>Escolha os pontos de ligação</h3></div><div class="filters" id="smartSearch"><input id="search" placeholder="🔎  Busca inteligente · unidade, cliente, endereço ou código"><button type="button" class="outline unit-new-btn" id="unitNewBtn" title="Cadastrar uma unidade que ainda não existe no Google Sheets">＋ Nova unidade</button><button class="link units-toggle" id="unitsToggleBtn" type="button" aria-expanded="false" aria-controls="unitsBody" title="Expandir a lista completa de unidades"><span class="ut-ico" aria-hidden="true">▾</span><span class="ut-txt">Mostrar unidades</span></button></div></div><div class="geo-filter" id="geoFilter"><div class="gf-title"><span class="gf-ico" aria-hidden="true">⌖</span><div><b>Marcar por localidade</b><small>Filtre por estado e cidade e marque de uma vez todas as unidades exibidas.</small></div></div><label>Estado<select id="filterUF"><option value="">Todos os estados</option></select></label><label>Cidade<select id="filterCity"><option value="">Todas as cidades</option></select></label><div class="gf-actions"><button class="outline" id="markFiltered" type="button">✓ Marcar filtradas</button><button class="outline" id="unmarkFiltered" type="button">✕ Desmarcar</button><button class="link" id="clearGeoFilter" type="button">Limpar filtro</button></div><div class="gf-info" id="geoInfo"></div></div><div class="card table units-body" id="unitsBody"><div class="thead"><span id="tableCount">5 de 8</span><span>Unidade de saúde</span><span>Município</span><span>Urgência</span><span>Permanência</span><span>Ação</span></div><div id="unitRows"></div></div></section><div class="footer"><span id="dataSourceFoot">… conectando ao Google Sheets</span><span id="dataUpdated">Cadastro: aguardando leitura</span></div></section>
 <section id="historyPage" class="history-page" style="display:none"><div class="historyhead"><div><div class="over">Registro de operações</div><h2>Histórico de planejamentos</h2><p>Rotas salvas no Google Sheets, compartilhadas entre todos os usuários. Reabra, exporte ou exclua.</p></div><div style="display:flex;align-items:end;gap:7px;flex-wrap:wrap"><label class="muted">De<input id="historyFrom" type="date" aria-label="Filtrar histórico a partir de" style="display:block;margin-top:4px;padding:7px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink)"></label><label class="muted">Até<input id="historyTo" type="date" aria-label="Filtrar histórico até" style="display:block;margin-top:4px;padding:7px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink)"></label><button class="outline" id="refreshHistoryBtn" title="Recarregar as rotas do Google Sheets">↻ Atualizar</button><button class="outline" id="syncPendingBtn" style="display:none">⇪ Enviar ao Google Sheets</button><button class="outline" id="exportHistoryBtn">⇩ Exportar histórico</button></div></div><div class="card" id="historyList"><div class="history-empty">Nenhuma rota calculada ainda. Calcule uma rota para que ela apareça aqui.</div></div><div class="notice" id="historyNotice">△ Conectando ao Google Sheets…</div></section>
 <section id="metricsPage" class="metrics-page" style="display:none">
@@ -4224,6 +4239,7 @@ async function loadRemoteHistory() {
 
 function refreshHistoryViews() {
     renderHistory();
+    if (typeof renderSaveStatus === 'function') renderSaveStatus();
     if ($('metricsCount')) $('metricsCount').textContent = getHistory().length;
     if ($('metricsPage') && $('metricsPage').style.display !== 'none') renderMetrics();
 }
@@ -4764,14 +4780,94 @@ function renderEditBanner() {
     if (btn && !btn.disabled) btn.textContent = editingRoute ? '▣ Salvar alterações' : '▣ Salvar Rota';
 }
 
+/* ================================================================
+   INDICADOR DE ROTA SALVA · rascunho x gravada
+   A rota na tela só é considerada "salva" enquanto a assinatura do que
+   está no painel (data, condutor, base, saída, trânsito, retorno e
+   paradas com urgência, permanência e documentos) for igual à da última
+   gravação. Qualquer alteração devolve o selo a "Rascunho".
+   ================================================================ */
+let routeSavedState = null;
+try { routeSavedState = JSON.parse(localStorage.getItem('planiroute-saved') || 'null'); } catch (e) { routeSavedState = null; }
+
+function routeSaveSignature() {
+    if (!route || !Array.isArray(route.ordered) || !route.ordered.length) return '';
+    try {
+        const trafficSel = $('traffic');
+        return JSON.stringify({
+            d: $('date') ? $('date').value : '',
+            c: driverValue(),
+            b: $('baseSelect') ? $('baseSelect').value : '',
+            h: $('departure') ? $('departure').value : '',
+            t: trafficSel ? trafficSel.value : '',
+            r: !!($('returnBase') && $('returnBase').checked),
+            k: Number(route.km || 0).toFixed(2),
+            o: route.ordered.map(function(it) {
+                const cur = stops.find(function(x) { return String(x.id) === String(it.id); }) || it;
+                return [String(it.id), dwellOf(cur), cur.urgency || it.urgency || '', JSON.stringify(docsOf(cur))];
+            })
+        });
+    } catch (e) { return ''; }
+}
+
+function markRouteSaved(info) {
+    const sig = routeSaveSignature();
+    routeSavedState = sig ? { sig: sig, sheetId: (info && info.sheetId) || '', localId: (info && info.localId != null) ? String(info.localId) : '' } : null;
+    try {
+        if (routeSavedState) localStorage.setItem('planiroute-saved', JSON.stringify(routeSavedState));
+        else localStorage.removeItem('planiroute-saved');
+    } catch (e) {}
+    renderSaveStatus();
+}
+
+function renderSaveStatus() {
+    const nodes = Array.from(document.querySelectorAll('[data-save-status], #saveStatus'));
+    if (!nodes.length) return;
+    let cls = '', html = '', title = '';
+    const sig = routeSaveSignature();
+    if (sig) {
+        const st = routeSavedState;
+        if (st && st.sig === sig) {
+            let sheetId = st.sheetId;
+            if (!sheetId && st.localId) {
+                const loc = getLocalHistory().find(function(x) { return String(x.id) === st.localId; });
+                sheetId = loc && loc.sheetId ? loc.sheetId : '';
+            }
+            if (sheetId) {
+                cls = 'is-saved'; html = '✓ Rota salva · ' + escHtml(sheetId);
+                title = 'Esta rota está gravada no Histórico (Google Sheets) exatamente como aparece na tela.';
+            } else {
+                cls = 'is-pending'; html = '⇪ Salva só neste navegador · envio pendente';
+                title = 'A rota foi guardada neste navegador, mas ainda não chegou ao Google Sheets. Use “Enviar ao Google Sheets” no Histórico.';
+            }
+        } else if (editingRoute) {
+            cls = 'is-draft'; html = '<i></i>Alterações não salvas · ' + escHtml(editingLabel());
+            title = 'A tela difere da rota salva. Clique em “Salvar alterações” para substituir o registro no Histórico.';
+        } else {
+            cls = 'is-draft'; html = '<i></i>Rascunho · ainda não salva';
+            title = 'Esta rota existe apenas na tela. Clique em “Salvar Rota” para gravá-la no Histórico.';
+        }
+    }
+    nodes.forEach(function(el) {
+        el.className = 'save-status' + (cls ? ' ' + cls : '');
+        el.innerHTML = html;
+        el.title = title;
+    });
+}
+
 async function saveCurrentRoute(mode) {
     if (!route || routeNeedsRecalc) return alert('A seleção ou configuração mudou. Clique em “Recalcular rota” antes de salvar.');
     const replacing = mode === 'replace' && !!editingRoute;
     const candidate = currentRouteItem();
     if (replacing) {
         if (!confirm('Substituir a rota ' + editingLabel() + ' pela versão desta tela?\n\nO código da rota é mantido; paradas, horários e documentos fiscais passam a ser os atuais. Para manter a rota original e gravar outra, use “Salvar como nova”.')) return;
-    } else if (hasDuplicateRoute(candidate, false)) {
-        if (!confirm('Já existe no Histórico uma rota com a mesma composição de unidades e base. Deseja salvar uma rota duplicada mesmo assim?')) return;
+    } else {
+        const dup = findDuplicateRoute(candidate, false);
+        if (dup) {
+            const dupDate = fiscalDateBR(dup.meta && dup.meta.date);
+            const dupDriver = norm(dup.meta && dup.meta.driver) || 'condutor não informado';
+            if (!confirm('Já existe no Histórico uma rota de ' + dupDate + ' do condutor ' + dupDriver + ' com a mesma composição de unidades e base.\n\nDeseja salvar uma rota duplicada mesmo assim?')) return;
+        }
     }
     const btn = $('saveRouteBtn');
     btn.disabled = true;
@@ -4808,6 +4904,7 @@ async function saveCurrentRoute(mode) {
         } else if (editingRoute) {
             setEditingRoute(null);
         }
+        markRouteSaved({ sheetId: saved.synced ? saved.id : '', localId: saved.localId });
         ensureHistoryFilterShows($('date').value);
         renderHistory();
         /* O resultado aparece no próprio painel de progresso (com o tempo
@@ -5942,7 +6039,7 @@ function persistRoute() {
 }
 
 function clearSavedData() {
-    ['planiroute-dataset', 'planiroute-form', 'planiroute-selected', 'planiroute-route'].forEach(function(k) {
+    ['planiroute-dataset', 'planiroute-form', 'planiroute-selected', 'planiroute-route', 'planiroute-saved'].forEach(function(k) {
         try {
             localStorage.removeItem(k);
         } catch (e) {}
@@ -6872,6 +6969,7 @@ function render() {
     rebuildGeoFilters(false);
     renderUnits();
     drawMap(route ? route.ordered : stops.filter(s => selected.has(s.id)), route?.legs || [])
+    if (typeof renderSaveStatus === 'function') renderSaveStatus();
 }
 
 function renderSelected() {
@@ -7595,14 +7693,16 @@ function drawFallbackMap(arr, legs) {
 function renderResult() {
     if (!route) {
         $('result').innerHTML = '<div class="empty"><div class="circle">⌁</div><h3>A rota aparecerá aqui</h3><p>Selecione as unidades, defina a urgência e clique em <b>Calcular melhor rota</b>.</p></div>';
+        renderSaveStatus();
         return
     }
     const base = bases.find(b => b.id === $('baseSelect').value) || bases[0] || baseFallback();
     const hasReturn = !!$('returnBase').checked && route.legs.length > route.ordered.length,
         finalEvent = hasReturn ? `<div class="event last"><div class="marker" style="background:#fff;color:#193346;border-color:#193346">⌖</div><div class="event-body"><div><b>Retorno à base</b><small>${base.name}</small></div><div class="etime"><strong>${clock(route.end)}</strong><small>chegada prevista · ${fmt(route.legs[route.ordered.length].m)} de retorno</small></div></div></div>` : `<div class="event last"><div class="marker" style="background:#fff;color:#193346;border-color:#193346">✓</div><div class="event-body"><div><b>Encerramento da rota</b><small>Última unidade visitada</small></div><div class="etime"><strong>${clock(route.end)}</strong><small>sem retorno à base</small></div></div></div>`;
-    $('result').innerHTML = `<div class="resulthead"><div><div class="over">Resumo da rota · ${$('date').value.split('-').reverse().join('/')}</div><h3>${driverValue()} <span>· ${base.name.split('·')[0]}</span></h3></div><div class="result-actions"><button class="export" id="pdfBtn">▤ PDF</button><button class="export" id="xlsxBtn">▧ Excel</button></div></div><div class="kpis"><div><span>Distância total</span><b>${route.km.toFixed(1)} <small>km</small></b></div><div><span>Deslocamento</span><b>${fmt(route.travel)}</b></div><div><span>Permanência nas unidades</span><b>${fmt(route.service)}</b></div><div><span>${hasReturn ? 'Retorno à base' : 'Encerramento'}</span><b>${clock(route.end)}</b></div></div><div class="timeline">${route.ordered.map((s,i)=>`<div class="event event-click" data-stop-edit="${escHtml(s.id)}" title="Clique para editar esta parada"><div class="marker" style="background:${urgency[s.urgency].c}">${i+1}</div><div class="event-body"><div><b>${s.name}</b><small class="route-address">${s.address}</small><small>${s.city} · ${dwellOf(s)} min de permanência</small></div><div class="etime"><strong>${clock(route.legs[i].arrival)}</strong><small>${fmt(route.legs[i].m)} · ${route.legs[i].l}</small></div></div></div>`).join('')}${finalEvent}</div>`;
+    $('result').innerHTML = `<div class="resulthead"><div><div class="over">Resumo da rota · ${$('date').value.split('-').reverse().join('/')}</div><h3>${driverValue()} <span>· ${base.name.split('·')[0]}</span></h3><div class="map-status-row"><span class="save-status" data-save-status role="status"></span></div></div><div class="result-actions"><button class="export" id="pdfBtn">▤ PDF</button><button class="export" id="xlsxBtn">▧ Excel</button></div></div><div class="kpis"><div><span>Distância total</span><b>${route.km.toFixed(1)} <small>km</small></b></div><div><span>Deslocamento</span><b>${fmt(route.travel)}</b></div><div><span>Permanência nas unidades</span><b>${fmt(route.service)}</b></div><div><span>${hasReturn ? 'Retorno à base' : 'Encerramento'}</span><b>${clock(route.end)}</b></div></div><div class="timeline">${route.ordered.map((s,i)=>`<div class="event event-click" data-stop-edit="${escHtml(s.id)}" title="Clique para editar esta parada"><div class="marker" style="background:${urgency[s.urgency].c}">${i+1}</div><div class="event-body"><div><b>${s.name}</b><small class="route-address">${s.address}</small><small>${s.city} · ${dwellOf(s)} min de permanência</small></div><div class="etime"><strong>${clock(route.legs[i].arrival)}</strong><small>${fmt(route.legs[i].m)} · ${route.legs[i].l}</small></div></div></div>`).join('')}${finalEvent}</div>`;
     $('pdfBtn').onclick = () => printHistory(currentRouteItem());
-    $('xlsxBtn').onclick = () => exportExcel()
+    $('xlsxBtn').onclick = () => exportExcel();
+    renderSaveStatus()
 }
 
 function buildRouteSheets(data, wb, suffix) {
@@ -7811,12 +7911,24 @@ function routeContentSignature(item) {
     });
 }
 
-function hasDuplicateRoute(item, includeEditing) {
+function findDuplicateRoute(item, includeEditing) {
+    /* Duplicada = mesma data, mesmo condutor e mesma composição (base + unidades).
+       Antes só a composição era comparada, e rotas diárias recorrentes sempre
+       acusavam "já existe", levando o operador a cancelar o salvamento. */
     const signature = routeContentSignature(item);
-    return !!signature && getHistory().some(function(saved) {
+    const dateOf = function(x) { return String(x.meta && x.meta.date || ''); };
+    const driverOf = function(x) { return key(x.meta && x.meta.driver); };
+    if (!signature) return null;
+    return getHistory().find(function(saved) {
         if (!includeEditing && isEditingItem(saved)) return false;
-        return routeContentSignature(saved) === signature;
-    });
+        return dateOf(saved) === dateOf(item) &&
+               driverOf(saved) === driverOf(item) &&
+               routeContentSignature(saved) === signature;
+    }) || null;
+}
+
+function hasDuplicateRoute(item, includeEditing) {
+    return !!findDuplicateRoute(item, includeEditing);
 }
 
 async function saveHistory(replaceInfo, onStep) {
@@ -7895,7 +8007,7 @@ async function saveHistory(replaceInfo, onStep) {
     step('refresh', item);
     await nextPaint();
     refreshHistoryViews();
-    return { ok: true, synced: r.ok, id: r.id, error: r.error };
+    return { ok: true, synced: r.ok, id: r.id, localId: item.id, error: r.error };
 }
 
 function getHistory() {
@@ -7989,6 +8101,7 @@ function reopenHistory(item) {
     setEditingRoute({ sheetId: item.sheetId || '', localId: item.sheetId ? '' : String(item.id), date: item.meta.date, driver: item.meta.driver });
     tabs('plan');
     render();
+    markRouteSaved({ sheetId: item.sheetId || '', localId: item.sheetId ? '' : String(item.id) });
     renderResult();
     persistDataset();
     persistSelected();
